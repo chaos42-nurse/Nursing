@@ -486,6 +486,63 @@ function renderComposableItem(item, data) {
 
         </section>
     `;
+
+    fillDocumentStatus();
+}
+
+/* =========================================================
+   DOCUMENTAZIONE — stato dei controlli mensili
+   (data/documenti.json e' aggiornato dal workflow "Controllo mensile documenti")
+========================================================= */
+
+function formatDocumentDate(isoDate) {
+
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate || "");
+
+    return match
+        ? `${match[3]}/${match[2]}/${match[1]}`
+        : "";
+}
+
+async function fillDocumentStatus() {
+
+    const boxes =
+        content.querySelectorAll("[data-doc-status]");
+
+    if (!boxes.length) {
+        return;
+    }
+
+    let documents = [];
+
+    try {
+        const response = await fetch("./data/documenti.json");
+        documents = (await response.json()).documenti || [];
+    } catch (error) {
+        console.warn("Stato dei documenti non disponibile:", error);
+    }
+
+    boxes.forEach(box => {
+
+        const doc =
+            documents.find(entry => entry.id === box.dataset.docStatus);
+
+        if (!doc) {
+            box.innerHTML = "<p>Data dell'ultimo controllo non disponibile.</p>";
+            return;
+        }
+
+        const checked = formatDocumentDate(doc.ultimo_controllo);
+        const changed = formatDocumentDate(doc.ultimo_cambiamento);
+
+        box.innerHTML = `
+            <p><strong>Ultimo controllo automatico:</strong> ${checked ? escapeHtml(checked) : "non ancora eseguito"}</p>
+            ${changed ? `<p><strong>Ultima modifica rilevata:</strong> ${escapeHtml(changed)}</p>` : ""}
+            ${doc.stato === "non_verificabile"
+                ? "<p>L'ultimo controllo automatico non e' riuscito: verifica la versione sul sito ufficiale.</p>"
+                : ""}
+        `;
+    });
 }
 
 function renderContentBlock(block) {
@@ -594,6 +651,33 @@ function renderContentBlock(block) {
 
     if (type === "divider") {
         return `<hr class="info-block-divider">`;
+    }
+
+    /* Collegamento esterno: si apre solo se l'indirizzo e' https. */
+    if (type === "link") {
+
+        if (!/^https:\/\//i.test(block.url || "")) {
+            return "";
+        }
+
+        return `
+            <a class="settings-action info-block-link"
+               href="${escapeAttribute(block.url)}"
+               target="_blank"
+               rel="noopener noreferrer">
+                <strong>${escapeHtml(block.title || block.url)}</strong>
+                ${block.content ? `<span>${escapeHtml(block.content)}</span>` : ""}
+            </a>
+        `;
+    }
+
+    /* Data dell'ultimo controllo: riempita da fillDocumentStatus(). */
+    if (type === "documento-stato" && block.docId) {
+        return `
+            <article class="info-block" data-doc-status="${escapeAttribute(block.docId)}">
+                <p>Controllo in corso…</p>
+            </article>
+        `;
     }
 
     if (type === "image" && block.src) {

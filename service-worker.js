@@ -30,6 +30,8 @@ const CORE_FILES = [
     "./data/farmaci.json",
     "./data/laboratorio.json",
     "./data/emergenze.json",
+    "./data/documentazione.json",
+    "./data/documenti.json",
     "./data/version.json",
     "./src/data/aifa-principi-attivi.json",
     "./src/data/atc-classi.json",
