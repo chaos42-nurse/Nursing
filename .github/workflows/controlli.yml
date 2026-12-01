@@ -52,7 +52,14 @@ jobs:
       - name: Versioni dei file coerenti tra index.html e service worker
         run: node scripts/test_versioni.mjs
 
+      - name: Controllo mensile dei documenti (codice deontologico e raccomandazioni)
+        run: node scripts/test_documenti.mjs
+
       # Solo su esecuzione schedulata o manuale: un controllo AIFA vecchio non deve bloccare le PR.
       - name: Controllo mensile AIFA non saltato (ultimo controllo entro 35 giorni)
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: node scripts/test_freschezza.mjs
+
+      - name: Controllo mensile documenti non saltato (ultimo controllo entro 40 giorni)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: node scripts/test_documenti.mjs --freschezza

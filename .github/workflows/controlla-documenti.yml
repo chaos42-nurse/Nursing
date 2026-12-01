@@ -1,0 +1,78 @@
+name: Controllo mensile documenti professionali
+
+# Il 1 di ogni mese controlla il Codice deontologico (FNOPI) e le raccomandazioni del Ministero della
+# Salute. E' un workflow a parte, in un giorno diverso dal 16 dei farmaci, perche':
+#  - i due aggiornamenti AIFA/interazioni del 16 fanno gia' push sullo stesso ramo: un terzo
+#    nello stesso minuto rischierebbe conflitti;
+#  - sono testi normativi: non si sostituiscono da soli, si segnala il cambiamento e lo rilegge una persona.
+# Se qualcosa cambia, o una fonte non si riesce a leggere, si apre una Issue con il riepilogo.
+# Il 2 e il 3 c'e' un recupero: se il controllo del mese e' gia' registrato in data/documenti.json non fa nulla.
+on:
+  schedule:
+    - cron: '0 7 1 * *'
+    - cron: '0 7 2,3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: controlla-documenti
+  cancel-in-progress: false
+
+jobs:
+  controlla-documenti:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del codice
+        uses: actions/checkout@v5
+
+      - name: Configura Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+
+      - name: Verifica se il controllo del mese serve ancora
+        id: serve
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$(date -u +%d)" = "01" ]; then
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          else
+            node scripts/controlla_documenti.mjs --serve
+          fi
+
+      - name: Prove dello script di controllo
+        if: steps.serve.outputs.needed == 'true'
+        run: node scripts/test_documenti.mjs
+
+      - name: Controlla codice deontologico e raccomandazioni ministeriali
+        id: doc
+        if: steps.serve.outputs.needed == 'true'
+        run: node scripts/controlla_documenti.mjs
+
+      # La data dell'ultimo controllo si salva sempre, cosi' il recupero del 2 e 3 non riparte inutilmente.
+      - name: Salva lo stato e ripubblica l'app
+        if: steps.serve.outputs.needed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "Documenti Update Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/documenti.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Controllo documenti del $(date -u +%d/%m/%Y)"
+          git pull --rebase --autostash origin "${{ github.ref_name }}"
+          git push
+          # I push fatti con il token del workflow non avviano altri workflow: la pubblicazione si lancia a mano.
+          gh workflow run deploy.yml --ref "${{ github.ref_name }}"
+
+      - name: Apri una Issue se serve una verifica a mano
+        if: steps.doc.outputs.attenzione == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create \
+            --title "Documenti professionali $(date -u +%m/%Y): serve una verifica" \
+            --body-file "$RUNNER_TEMP/controllo-documenti.md"
