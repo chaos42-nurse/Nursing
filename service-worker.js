@@ -2,6 +2,9 @@ const CACHE_NAME = "nursing-v151";
 
 const PATIENT_PHOTO_CACHE = "nursing-patient-photos-v1";
 
+// Documenti (codice deontologico, raccomandazioni): resta anche quando la cache dell'app si rinnova.
+const DOCUMENTS_CACHE = "nursing-documenti-v1";
+
 const CORE_FILES = [
     "./",
     "./index.html",
@@ -51,7 +54,7 @@ self.addEventListener("activate", event => {
         caches.keys()
             .then(cacheNames => Promise.all(
                 cacheNames
-                .filter(name => name !== CACHE_NAME && name !== PATIENT_PHOTO_CACHE)
+                .filter(name => name !== CACHE_NAME && name !== PATIENT_PHOTO_CACHE && name !== DOCUMENTS_CACHE)
                 .map(name => caches.delete(name))
             ))
             .then(() => self.clients.claim())

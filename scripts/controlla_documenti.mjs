@@ -1,25 +1,30 @@
 // Controllo mensile dei documenti professionali (node scripts/controlla_documenti.mjs).
 //
-//  - Codice deontologico (FNOPI): cerca nella pagina FNOPI il PDF del testo vigente e ne confronta
-//    indirizzo e impronta (SHA-256) con l'ultimo controllo.
-//  - Raccomandazioni del Ministero della Salute: legge l'elenco delle raccomandazioni nella pagina
-//    ministeriale e segnala quelle nuove o sparite.
+//  - Codice deontologico (FNOPI): cerca nella pagina FNOPI il PDF del testo vigente, ne confronta
+//    indirizzo e impronta (SHA-256) con l'ultimo controllo e lo salva in data/documenti/.
+//  - Raccomandazioni del Ministero della Salute: legge l'elenco nella pagina ministeriale, scarica il PDF
+//    di ogni raccomandazione, segnala quelle nuove, sparite o modificate.
 //
-// Non sostituisce nulla da solo: i testi normativi vanno riletti da una persona. Se qualcosa cambia
-// (o se una fonte non si riesce a leggere) lo scrive in un riepilogo, che il workflow apre come Issue.
-// Lo stato resta in data/documenti.json. Solo moduli standard di Node (fetch incluso).
+// Di ogni PDF si ricava anche il testo (pdftotext), cosi' l'app lo mostra senza connessione.
+// Niente viene sostituito "alla cieca": se qualcosa cambia (o una fonte non si riesce a leggere) il
+// riepilogo diventa una Issue e una persona rilegge il documento.
+// Lo stato resta in data/documenti.json. Solo moduli standard di Node (fetch incluso) + pdftotext.
 //
 // Opzioni: --serve  scrive "needed=true|false" (per le esecuzioni di recupero del 2 e 3 del mese).
-import { readFileSync, writeFileSync, appendFileSync } from "node:fs";
+import { readFileSync, writeFileSync, appendFileSync, existsSync, mkdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const radice = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PERCORSO = path.join(radice, "data/documenti.json");
+const CARTELLA = "data/documenti";
 const HEADERS = { "User-Agent": "Mozilla/5.0 (compatible; Nursing-Shot-Updater/1.0)" };
 const MIN_RACCOMANDAZIONI = 5;      // un elenco sensato ne contiene molte di piu'
-const MIN_BYTE_PDF = 50_000;        // un codice deontologico completo pesa ben oltre 50 KB
+const MIN_BYTE_CODICE = 50_000;     // un codice deontologico completo pesa ben oltre 50 KB
+const MIN_BYTE_RACCOMANDAZIONE = 5_000;
+const MIN_CARATTERI_TESTO = 200;    // sotto questa soglia il PDF e' una scansione: il testo non e' utilizzabile
 
 // ---------- funzioni pure (provate in scripts/test_documenti.mjs) ----------
 
@@ -44,10 +49,12 @@ function collegamenti(html, base) {
     return trovati;
 }
 
+const eUnPdf = (url) => /\.pdf(\?|#|$)/i.test(url);
+
 /** PDF del Codice deontologico italiano piu' recente: esclude traduzioni e codice ICN. */
 export function trovaPdfCodice(html, base) {
     const candidati = collegamenti(html, base)
-        .filter(({ url }) => /\.pdf(\?|#|$)/i.test(url))
+        .filter(({ url }) => eUnPdf(url))
         .filter(({ url, testo }) => /codice.?deontol/i.test(decodeURIComponent(url) + " " + testo))
         .filter(({ url }) => !/inglese|tedesco|english|german|icn|manifesto|covid/i.test(decodeURIComponent(url)))
         .map(({ url }) => ({ url, anno: Number((url.match(/(20\d\d)/g) || ["0"]).pop()) }));
@@ -58,11 +65,28 @@ export function trovaPdfCodice(html, base) {
 /** Elenco delle raccomandazioni numerate: [{ numero, url }] senza doppioni, in ordine di numero. */
 export function trovaRaccomandazioni(html, base) {
     const perNumero = new Map();
-    for (const { url } of collegamenti(html, base)) {
+    for (const { url, testo } of collegamenti(html, base)) {
         const m = url.match(/\/raccomandazione-n-(\d+)/i);
-        if (m && !perNumero.has(Number(m[1]))) perNumero.set(Number(m[1]), url);
+        if (!m) continue;
+        const numero = Number(m[1]);
+        const titolo = testo.slice(0, 200) || null;
+        const attuale = perNumero.get(numero);
+        if (!attuale) perNumero.set(numero, { url, titolo });
+        else if (titolo && (!attuale.titolo || titolo.length > attuale.titolo.length)) attuale.titolo = titolo; // il titolo e' il testo piu' lungo
     }
-    return [...perNumero.entries()].sort((a, b) => a[0] - b[0]).map(([numero, url]) => ({ numero, url }));
+    return [...perNumero.entries()].sort((a, b) => a[0] - b[0]).map(([numero, { url, titolo }]) => ({ numero, url, titolo }));
+}
+
+/** PDF allegato alla pagina di una raccomandazione: preferisce i collegamenti "allegato"/"raccomandazione". */
+export function trovaPdfRaccomandazione(html, base) {
+    const pdf = collegamenti(html, base).filter(({ url }) => eUnPdf(url));
+    const preferito = pdf.find(({ url, testo }) => /allegato|raccomand/i.test(decodeURIComponent(url) + " " + testo));
+    return (preferito || pdf[0])?.url ?? null;
+}
+
+/** Ripulisce il testo ricavato dal PDF: fine riga uniformi, niente righe vuote ripetute. */
+export function puliziaTesto(testo) {
+    return testo.replace(/\r\n?/g, "\n").replace(/\f/g, "\n\n").replace(/[ \t]+$/gm, "").replace(/\n{3,}/g, "\n\n").trim() + "\n";
 }
 
 const adesso = () => new Date().toISOString().slice(0, 10);
@@ -73,10 +97,52 @@ export function differenze(prima, dopo) {
     return { nuove: [...b].filter((n) => !a.has(n)), sparite: [...a].filter((n) => !b.has(n)) };
 }
 
+// ---------- dove si salvano i file (sostituibile nei test) ----------
+
+/** Archivio che non scrive nulla: usato quando non serve salvare. */
+export const archivioNullo = { esiste: () => false, salva() {}, salvaTesto() {}, testoDaPdf: () => null };
+
+export const archivioDisco = {
+    esiste: (rel) => existsSync(path.join(radice, rel)),
+    salva(rel, byte) {
+        const dest = path.join(radice, rel);
+        mkdirSync(path.dirname(dest), { recursive: true });
+        writeFileSync(dest, byte);
+    },
+    salvaTesto(rel, testo) {
+        const dest = path.join(radice, rel);
+        mkdirSync(path.dirname(dest), { recursive: true });
+        writeFileSync(dest, testo, "utf-8");
+    },
+    /** Testo del PDF con pdftotext; se non e' installato o il PDF non si legge restituisce null. */
+    testoDaPdf(rel) {
+        try {
+            return execFileSync("pdftotext", ["-enc", "UTF-8", "-nopgbrk", path.join(radice, rel), "-"],
+                { encoding: "utf-8", maxBuffer: 64 * 1024 * 1024, timeout: 120_000, stdio: ["ignore", "pipe", "ignore"] });
+        } catch {
+            return null;
+        }
+    },
+};
+
+/** Salva il PDF e, se possibile, il suo testo. Restituisce i percorsi (relativi alla radice dell'app). */
+function conservaFile(archivio, base, byte) {
+    const file = `${CARTELLA}/${base}.pdf`;
+    archivio.salva(file, byte);
+    const testo = archivio.testoDaPdf(file);
+    if (!testo || testo.trim().length < MIN_CARATTERI_TESTO) return { file, testo: null };
+    const fileTesto = `${CARTELLA}/${base}.txt`;
+    archivio.salvaTesto(fileTesto, puliziaTesto(testo));
+    return { file, testo: fileTesto };
+}
+
+const impronta = (byte) => createHash("sha256").update(byte).digest("hex");
+const eUnPdfValido = (byte, minimo) => byte.length >= minimo && byte.subarray(0, 4).toString("latin1") === "%PDF";
+
 // ---------- controlli (il recupero dei dati e' passato dall'esterno: cosi' si provano senza rete) ----------
 
 /** fetcher: { testo(url) -> string, byte(url) -> Buffer }; lancia un errore se la pagina non e' leggibile. */
-export async function controllaCodice(doc, fetcher) {
+export async function controllaCodice(doc, fetcher, archivio = archivioNullo) {
     const html = await fetcher.testo(doc.pagina);
     if (eSchermataDiControllo(html)) return { stato: "non_verificabile", dettaglio: "La pagina FNOPI mostra una schermata di controllo anti-bot invece del contenuto." };
 
@@ -84,61 +150,108 @@ export async function controllaCodice(doc, fetcher) {
     if (!pdfUrl) return { stato: "non_verificabile", dettaglio: "Nella pagina FNOPI non trovo il PDF del codice: il formato della pagina potrebbe essere cambiato." };
 
     const byte = await fetcher.byte(pdfUrl);
-    if (byte.length < MIN_BYTE_PDF || byte.subarray(0, 4).toString("latin1") !== "%PDF") {
+    if (!eUnPdfValido(byte, MIN_BYTE_CODICE)) {
         return { stato: "non_verificabile", dettaglio: `Il file scaricato da ${pdfUrl} non sembra un PDF valido (${byte.length} byte).` };
     }
-    const sha256 = createHash("sha256").update(byte).digest("hex");
+    const sha256 = impronta(byte);
 
-    if (!doc.sha256) return { stato: "primo_controllo", dettaglio: `Registrata la versione di riferimento: ${pdfUrl}`, aggiorna: { pdf_url: pdfUrl, sha256 } };
-    if (pdfUrl !== doc.pdf_url || sha256 !== doc.sha256) {
+    const nuovo = !doc.sha256;
+    const cambiato = !nuovo && (pdfUrl !== doc.pdf_url || sha256 !== doc.sha256);
+    const mancante = !doc.file || !archivio.esiste(doc.file);
+
+    // Il file si (ri)scrive solo se e' nuovo, diverso o non c'e' ancora nel repository.
+    const file = (nuovo || cambiato || mancante) ? conservaFile(archivio, "codice-deontologico", byte) : {};
+    const nota = file.file && !file.testo ? " Dal PDF non si ricava il testo: nell'app resta solo il PDF." : "";
+
+    if (nuovo) return { stato: "primo_controllo", dettaglio: `Registrata la versione di riferimento e salvata la copia per l'uso offline: ${pdfUrl}.${nota}`, aggiorna: { pdf_url: pdfUrl, sha256, ...file } };
+    if (cambiato) {
         const motivo = pdfUrl !== doc.pdf_url ? `nuovo indirizzo del PDF (${doc.pdf_url} -> ${pdfUrl})` : "il file PDF all'indirizzo di prima e' diverso";
-        return { stato: "aggiornato", dettaglio: `Il Codice deontologico e' cambiato: ${motivo}.`, aggiorna: { pdf_url: pdfUrl, sha256 } };
+        return { stato: "aggiornato", dettaglio: `Il Codice deontologico e' cambiato: ${motivo}. Copia nell'app aggiornata.${nota}`, aggiorna: { pdf_url: pdfUrl, sha256, ...file } };
     }
+    if (mancante) return { stato: "invariato", dettaglio: `Nessuna differenza; salvata la copia per l'uso offline.${nota}`, aggiorna: { ...file } };
     return { stato: "invariato", dettaglio: "Nessuna differenza." };
 }
 
-export async function controllaRaccomandazioni(doc, fetcher) {
+const rellena = (n) => String(n).padStart(2, "0");
+
+export async function controllaRaccomandazioni(doc, fetcher, archivio = archivioNullo) {
     const html = await fetcher.testo(doc.pagina);
     if (eSchermataDiControllo(html)) {
         return { stato: "non_verificabile", dettaglio: "Il sito del Ministero mostra una schermata di controllo anti-bot (serve un browser): elenco non letto. Verifica a mano." };
     }
-    const elenco = trovaRaccomandazioni(html, doc.pagina);
-    if (elenco.length < MIN_RACCOMANDAZIONI) {
-        return { stato: "non_verificabile", dettaglio: `Trovate solo ${elenco.length} raccomandazioni nella pagina: il formato potrebbe essere cambiato.` };
+    const trovate = trovaRaccomandazioni(html, doc.pagina);
+    if (trovate.length < MIN_RACCOMANDAZIONI) {
+        return { stato: "non_verificabile", dettaglio: `Trovate solo ${trovate.length} raccomandazioni nella pagina: il formato potrebbe essere cambiato.` };
     }
-    const numeri = elenco.map((r) => r.numero);
-    if (!doc.elenco || doc.elenco.length === 0) return { stato: "primo_controllo", dettaglio: `Registrate ${numeri.length} raccomandazioni di riferimento.`, aggiorna: { elenco: numeri } };
 
-    const { nuove, sparite } = differenze(doc.elenco, numeri);
-    if (nuove.length || sparite.length) {
-        const parti = [];
-        if (nuove.length) parti.push(`nuove: n. ${nuove.join(", ")}`);
-        if (sparite.length) parti.push(`non piu' in elenco: n. ${sparite.join(", ")}`);
-        return { stato: "aggiornato", dettaglio: `Elenco delle raccomandazioni cambiato (${parti.join("; ")}). Le modifiche ai testi gia' pubblicati non vengono rilevate.`, aggiorna: { elenco: numeri } };
+    const numeri = trovate.map((r) => r.numero);
+    const prime = new Map((doc.voci || []).map((v) => [v.numero, v]));
+    const primo = !doc.elenco || doc.elenco.length === 0;
+    const { nuove, sparite } = primo ? { nuove: [], sparite: [] } : differenze(doc.elenco, numeri);
+
+    const voci = [], fallite = [], modificate = [];
+    for (const { numero, url, titolo } of trovate) {
+        const prima = prime.get(numero);
+        try {
+            const pagina = await fetcher.testo(url);
+            if (eSchermataDiControllo(pagina)) throw new Error("schermata anti-bot");
+            const pdfUrl = trovaPdfRaccomandazione(pagina, url);
+            if (!pdfUrl) throw new Error("PDF non trovato nella pagina");
+            const byte = await fetcher.byte(pdfUrl);
+            if (!eUnPdfValido(byte, MIN_BYTE_RACCOMANDAZIONE)) throw new Error("il file scaricato non e' un PDF valido");
+            const sha256 = impronta(byte);
+
+            let file = { file: prima?.file ?? null, testo: prima?.testo ?? null };
+            const mancante = !prima?.file || !archivio.esiste(prima.file);
+            if (!prima || prima.sha256 !== sha256 || mancante) file = conservaFile(archivio, `raccomandazioni/raccomandazione-${rellena(numero)}`, byte);
+            if (prima?.sha256 && prima.sha256 !== sha256) modificate.push(numero);
+            voci.push({ numero, titolo: titolo || prima?.titolo || null, url, pdf_url: pdfUrl, sha256, ...file });
+        } catch (errore) {
+            fallite.push(`n. ${numero} (${errore.message})`);
+            if (prima) voci.push(prima); // si tiene l'ultima copia buona
+        }
     }
-    return { stato: "invariato", dettaglio: `Nessuna differenza (${numeri.length} raccomandazioni). Le modifiche ai testi gia' pubblicati non vengono rilevate.` };
+
+    const parti = [];
+    if (nuove.length) parti.push(`nuove: n. ${nuove.join(", ")}`);
+    if (sparite.length) parti.push(`non piu' in elenco: n. ${sparite.join(", ")}`);
+    if (modificate.length) parti.push(`testo modificato: n. ${modificate.join(", ")}`);
+    const cambiato = parti.length > 0;
+    const senzaTesto = voci.filter((v) => v.file && !v.testo).length;
+
+    let stato = primo ? "primo_controllo" : cambiato ? "aggiornato" : "invariato";
+    if (fallite.length && stato !== "aggiornato") stato = "non_verificabile";
+
+    const dettaglio = [
+        cambiato ? `Raccomandazioni cambiate (${parti.join("; ")}).` : `Nessuna differenza (${numeri.length} raccomandazioni).`,
+        `Copie salvate nell'app: ${voci.filter((v) => v.file).length} su ${numeri.length}.`,
+        senzaTesto ? `Per ${senzaTesto} il testo non si ricava dal PDF: resta solo il PDF.` : "",
+        fallite.length ? `Non scaricate: ${fallite.join("; ")}.` : "",
+    ].filter(Boolean).join(" ");
+
+    return { stato, dettaglio, parziale: fallite.length > 0, aggiorna: { elenco: numeri, voci } };
 }
 
 const CONTROLLI = { codice: controllaCodice, raccomandazioni: controllaRaccomandazioni };
 
 /** Esegue tutti i controlli e restituisce { dati, riepilogo, cambiato, attenzione }. */
-export async function eseguiControlli(dati, fetcher, oggi = adesso()) {
+export async function eseguiControlli(dati, fetcher, oggi = adesso(), archivio = archivioNullo) {
     const righe = [];
     let cambiato = false, attenzione = false;
     for (const doc of dati.documenti) {
         let esito;
         try {
-            esito = await CONTROLLI[doc.tipo](doc, fetcher);
+            esito = await CONTROLLI[doc.tipo](doc, fetcher, archivio);
         } catch (errore) {
             esito = { stato: "non_verificabile", dettaglio: `Errore di rete o di lettura: ${errore.message}` };
         }
         Object.assign(doc, esito.aggiorna || {});
         doc.stato = esito.stato;
         doc.dettaglio = esito.dettaglio;
-        // La data del controllo avanza solo se la fonte e' stata davvero letta: altrimenti il test di freschezza lo segnala.
-        if (esito.stato !== "non_verificabile") doc.ultimo_controllo = oggi;
+        // La data del controllo avanza solo se la fonte e' stata letta per intero: altrimenti il test di freschezza lo segnala.
+        if (esito.stato !== "non_verificabile" && !esito.parziale) doc.ultimo_controllo = oggi;
         if (esito.stato === "aggiornato") { doc.ultimo_cambiamento = oggi; cambiato = true; }
-        if (esito.stato === "aggiornato" || esito.stato === "non_verificabile") attenzione = true;
+        if (esito.stato === "aggiornato" || esito.stato === "non_verificabile" || esito.parziale) attenzione = true;
         const segno = { invariato: "OK", primo_controllo: "OK", aggiornato: "DA RIVEDERE", non_verificabile: "DA VERIFICARE A MANO" }[esito.stato];
         righe.push(`- **${doc.titolo}** (${doc.fonte}): ${segno}. ${esito.dettaglio}\n  Fonte: ${doc.pagina}`);
     }
@@ -185,7 +298,7 @@ async function principale() {
         return;
     }
 
-    const { dati: nuovi, cambiato, attenzione, riepilogo } = await eseguiControlli(dati, rete);
+    const { dati: nuovi, cambiato, attenzione, riepilogo } = await eseguiControlli(dati, rete, adesso(), archivioDisco);
     writeFileSync(PERCORSO, JSON.stringify(nuovi, null, 2) + "\n", "utf-8");
     const tmp = process.env.RUNNER_TEMP || "/tmp";
     writeFileSync(path.join(tmp, "controllo-documenti.md"), riepilogo, "utf-8");

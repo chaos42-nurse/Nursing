@@ -6,6 +6,7 @@ name: Controllo mensile documenti professionali
 #    nello stesso minuto rischierebbe conflitti;
 #  - sono testi normativi: non si sostituiscono da soli, si segnala il cambiamento e lo rilegge una persona.
 # Se qualcosa cambia, o una fonte non si riesce a leggere, si apre una Issue con il riepilogo.
+# I PDF scaricati (e il testo ricavato) si salvano in data/documenti/: l'app li legge anche offline.
 # Il 2 e il 3 c'e' un recupero: se il controllo del mese e' gia' registrato in data/documenti.json non fa nulla.
 on:
   schedule:
@@ -43,6 +44,11 @@ jobs:
             node scripts/controlla_documenti.mjs --serve
           fi
 
+      # pdftotext ricava il testo dei PDF, cosi' l'app lo legge anche senza connessione.
+      - name: Assicura pdftotext
+        if: steps.serve.outputs.needed == 'true'
+        run: command -v pdftotext >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)
+
       - name: Prove dello script di controllo
         if: steps.serve.outputs.needed == 'true'
         run: node scripts/test_documenti.mjs
@@ -60,7 +66,7 @@ jobs:
         run: |
           git config user.name "Documenti Update Bot"
           git config user.email "bot@users.noreply.github.com"
-          git add data/documenti.json
+          git add data/documenti.json data/documenti
           git diff --cached --quiet && exit 0
           git commit -m "Controllo documenti del $(date -u +%d/%m/%Y)"
           git pull --rebase --autostash origin "${{ github.ref_name }}"

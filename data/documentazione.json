@@ -2,7 +2,7 @@
   "id": "documentazione",
   "title": "Documentazione",
   "icon": "📚",
-  "description": "Codice deontologico e raccomandazioni ministeriali, con la data dell'ultimo controllo.",
+  "description": "Codice deontologico e raccomandazioni ministeriali, da leggere anche senza connessione.",
   "sections": [
     {
       "title": "Deontologia",
@@ -21,15 +21,13 @@
               "docId": "codice-deontologico"
             },
             {
-              "type": "link",
-              "title": "Apri il testo del Codice (PDF)",
-              "content": "Sito FNOPI",
-              "url": "https://www.fnopi.it/wp-content/uploads/2025/03/FNOPI_CodiceDeontol2025_web-2.pdf"
+              "type": "documento-file",
+              "docId": "codice-deontologico"
             },
             {
               "type": "link",
-              "title": "Pagina Deontologia FNOPI",
-              "content": "Testo, traduzioni e documenti collegati",
+              "title": "Fonte ufficiale",
+              "content": "Pagina Deontologia sul sito FNOPI (serve connessione)",
               "url": "https://www.fnopi.it/norme-e-codici/deontologia/"
             }
           ]
@@ -46,16 +44,20 @@
             {
               "type": "note",
               "title": "Fonte ufficiale",
-              "content": "Le raccomandazioni per la sicurezza delle cure sono pubblicate dal Ministero della Salute. Il testo completo di ogni raccomandazione si legge sul sito ministeriale."
+              "content": "Le raccomandazioni per la sicurezza delle cure sono pubblicate dal Ministero della Salute. Ogni raccomandazione si apre qui sotto, in testo e in PDF."
             },
             {
               "type": "documento-stato",
               "docId": "raccomandazioni-ministero"
             },
             {
+              "type": "documento-file",
+              "docId": "raccomandazioni-ministero"
+            },
+            {
               "type": "link",
-              "title": "Apri l'elenco delle raccomandazioni",
-              "content": "Sito del Ministero della Salute",
+              "title": "Fonte ufficiale",
+              "content": "Elenco sul sito del Ministero della Salute (serve connessione)",
               "url": "https://www.salute.gov.it/new/it/tema/governo-clinico-e-sicurezza-delle-cure/raccomandazioni-del-ministero/"
             }
           ]
