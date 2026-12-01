@@ -509,7 +509,10 @@ async function fillDocumentStatus() {
     const boxes =
         content.querySelectorAll("[data-doc-status]");
 
-    if (!boxes.length) {
+    const fileBoxes =
+        content.querySelectorAll("[data-doc-files]");
+
+    if (!boxes.length && !fileBoxes.length) {
         return;
     }
 
@@ -542,6 +545,304 @@ async function fillDocumentStatus() {
                 ? "<p>L'ultimo controllo automatico non e' riuscito: verifica la versione sul sito ufficiale.</p>"
                 : ""}
         `;
+    });
+
+    fileBoxes.forEach(box => {
+        fillDocumentFiles(
+            box,
+            documents.find(entry => entry.id === box.dataset.docFiles)
+        );
+    });
+
+    if (fileBoxes.length) {
+
+        const ready =
+            await cacheDocumentFiles(documents);
+
+        const hasFiles =
+            listDocumentFiles(documents).length > 0;
+
+        fileBoxes.forEach(box => {
+            const note = box.querySelector(".doc-offline");
+            if (note && hasFiles) {
+                note.textContent = ready
+                    ? "✓ Salvato nell'app: si legge anche senza connessione."
+                    : "Copia offline non ancora completa: apri questa pagina con la connessione attiva.";
+            }
+        });
+    }
+}
+
+/* =========================================================
+   DOCUMENTAZIONE — lettore interno e copia offline
+   I file (PDF e testo) stanno in data/documenti/ e li scarica il workflow mensile.
+========================================================= */
+
+const DOCUMENTS_CACHE = "nursing-documenti-v1";
+
+/* Paragrafi di un testo ricavato da PDF: gli a capo singoli sono solo righe dell'impaginazione. */
+function splitDocumentParagraphs(text) {
+
+    return String(text || "")
+        .split(/\n{2,}/)
+        .map(paragraph => paragraph.replace(/\s*\n\s*/g, " ").trim())
+        .filter(Boolean);
+}
+
+/* Evidenzia le occorrenze della ricerca, proteggendo il testo. */
+function highlightDocumentText(text, needle) {
+
+    if (!needle) {
+        return escapeHtml(text);
+    }
+
+    const lower = text.toLowerCase();
+    let html = "";
+    let position = 0;
+    let found;
+
+    while ((found = lower.indexOf(needle, position)) !== -1) {
+        html += escapeHtml(text.slice(position, found))
+            + "<mark>" + escapeHtml(text.slice(found, found + needle.length)) + "</mark>";
+        position = found + needle.length;
+    }
+
+    return html + escapeHtml(text.slice(position));
+}
+
+/* File da tenere offline: [{ path, sha }], dai dati di data/documenti.json. */
+function listDocumentFiles(documents) {
+
+    const files = [];
+
+    const add = (path, sha) => {
+        if (path) {
+            files.push({ path, sha: sha || "" });
+        }
+    };
+
+    (documents || []).forEach(doc => {
+        add(doc.file, doc.sha256);
+        add(doc.testo, doc.sha256);
+        (doc.voci || []).forEach(voce => {
+            add(voce.file, voce.sha256);
+            add(voce.testo, voce.sha256);
+        });
+    });
+
+    return files;
+}
+
+/*
+ * Salva i file in una cache che resta anche quando l'app si aggiorna.
+ * Un file si riscarica solo se l'impronta (sha256) e' cambiata.
+ * Restituisce true se alla fine sono tutti presenti.
+ */
+async function cacheDocumentFiles(documents) {
+
+    const files = listDocumentFiles(documents);
+
+    if (!files.length) {
+        return true;
+    }
+
+    if (!("caches" in window)) {
+        return false;
+    }
+
+    let saved = {};
+
+    try {
+        saved = JSON.parse(localStorage.getItem("documentiOffline") || "{}");
+    } catch (error) {
+        saved = {};
+    }
+
+    try {
+
+        const cache = await caches.open(DOCUMENTS_CACHE);
+
+        for (const { path, sha } of files) {
+
+            const url = "./" + path;
+            const present = await cache.match(url);
+
+            if (present && saved[path] === sha) {
+                continue;
+            }
+
+            await cache.add(url);
+            saved[path] = sha;
+        }
+
+        try {
+            localStorage.setItem("documentiOffline", JSON.stringify(saved));
+        } catch (error) { /* memoria piena o bloccata: la cache funziona lo stesso */ }
+
+        return true;
+
+    } catch (error) {
+
+        console.warn("Copia offline dei documenti non completata:", error);
+
+        return false;
+    }
+}
+
+async function loadDocumentText(path, textBox, search, countBox) {
+
+    let paragraphs = [];
+
+    try {
+        const response = await fetch("./" + path);
+        if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+        }
+        paragraphs = splitDocumentParagraphs(await response.text());
+    } catch (error) {
+        textBox.innerHTML = "<p>Testo non disponibile al momento.</p>";
+        return;
+    }
+
+    const render = () => {
+
+        const needle = search.value.trim().toLowerCase();
+
+        const shown = needle
+            ? paragraphs.filter(paragraph => paragraph.toLowerCase().includes(needle))
+            : paragraphs;
+
+        textBox.innerHTML = shown.length
+            ? shown.map(paragraph => `<p>${highlightDocumentText(paragraph, needle)}</p>`).join("")
+            : "<p>Nessun risultato.</p>";
+
+        countBox.textContent = needle
+            ? `${shown.length} paragrafi trovati`
+            : "";
+    };
+
+    search.addEventListener("input", render);
+    render();
+}
+
+/* Lettore di un documento: scheda "Testo" (con ricerca) e scheda "PDF" incorporato. */
+function buildDocumentViewer(item) {
+
+    const hasText = Boolean(item.testo);
+    const hasPdf = Boolean(item.file);
+
+    const viewer = document.createElement("div");
+    viewer.className = "doc-viewer";
+
+    viewer.innerHTML = `
+        <div class="doc-tabs">
+            ${hasText ? `<button type="button" class="doc-tab active" data-doc-tab="testo">Testo</button>` : ""}
+            ${hasPdf ? `<button type="button" class="doc-tab${hasText ? "" : " active"}" data-doc-tab="pdf">PDF</button>` : ""}
+        </div>
+
+        <div class="doc-panel" data-doc-panel="testo"${hasText ? "" : " hidden"}>
+            <input type="search" class="doc-search" placeholder="Cerca nel testo…" aria-label="Cerca nel testo">
+            <p class="doc-search-count"></p>
+            <div class="doc-text"><p>Caricamento…</p></div>
+        </div>
+
+        <div class="doc-panel" data-doc-panel="pdf"${hasText || !hasPdf ? " hidden" : ""}>
+            <div class="doc-pdf-frame"></div>
+            ${hasPdf ? `
+                <a class="settings-action info-block-link"
+                   href="${escapeAttribute("./" + item.file)}"
+                   target="_blank"
+                   rel="noopener">
+                    <strong>Apri il PDF a schermo intero</strong>
+                    <span>Copia salvata nell'app</span>
+                </a>` : ""}
+        </div>
+    `;
+
+    const pdfFrame = viewer.querySelector(".doc-pdf-frame");
+
+    const showPdf = () => {
+        if (hasPdf && !pdfFrame.firstChild) {
+            pdfFrame.innerHTML = `<iframe src="${escapeAttribute("./" + item.file)}" title="${escapeAttribute(item.titolo || "Documento")}"></iframe>`;
+        }
+    };
+
+    viewer.querySelectorAll("[data-doc-tab]").forEach(button => {
+        button.addEventListener("click", () => {
+
+            viewer.querySelectorAll("[data-doc-tab]").forEach(other =>
+                other.classList.toggle("active", other === button));
+
+            viewer.querySelectorAll("[data-doc-panel]").forEach(panel =>
+                panel.hidden = panel.dataset.docPanel !== button.dataset.docTab);
+
+            if (button.dataset.docTab === "pdf") {
+                showPdf();
+            }
+        });
+    });
+
+    if (hasText) {
+        loadDocumentText(
+            item.testo,
+            viewer.querySelector(".doc-text"),
+            viewer.querySelector(".doc-search"),
+            viewer.querySelector(".doc-search-count")
+        );
+    } else {
+        showPdf();
+    }
+
+    return viewer;
+}
+
+/* Riempie il blocco "documento-file": un documento solo (codice) oppure l'elenco delle raccomandazioni. */
+function fillDocumentFiles(box, doc) {
+
+    if (!doc) {
+        box.innerHTML = "<p>Documento non disponibile.</p>";
+        return;
+    }
+
+    const entries = Array.isArray(doc.voci) && doc.voci.length
+        ? doc.voci
+        : [{ titolo: doc.titolo, file: doc.file, testo: doc.testo }];
+
+    const available = entries.filter(entry => entry.file || entry.testo);
+
+    if (!available.length) {
+        box.innerHTML = `
+            <p>La copia nell'app non e' ancora disponibile: la scarica il controllo mensile automatico.
+            Nel frattempo si legge sul sito ufficiale.</p>
+        `;
+        return;
+    }
+
+    box.innerHTML = '<div class="doc-list"></div><p class="doc-offline"></p>';
+
+    const list = box.querySelector(".doc-list");
+
+    if (!(Array.isArray(doc.voci) && doc.voci.length)) {
+        list.appendChild(buildDocumentViewer(available[0]));
+        return;
+    }
+
+    available.forEach(entry => {
+
+        const details = document.createElement("details");
+        details.className = "doc-entry";
+
+        const summary = document.createElement("summary");
+        summary.textContent = entry.titolo || `Raccomandazione n. ${entry.numero}`;
+        details.appendChild(summary);
+
+        details.addEventListener("toggle", () => {
+            if (details.open && !details.querySelector(".doc-viewer")) {
+                details.appendChild(buildDocumentViewer(entry));
+            }
+        }, { once: false });
+
+        list.appendChild(details);
     });
 }
 
@@ -668,6 +969,15 @@ function renderContentBlock(block) {
                 <strong>${escapeHtml(block.title || block.url)}</strong>
                 ${block.content ? `<span>${escapeHtml(block.content)}</span>` : ""}
             </a>
+        `;
+    }
+
+    /* Documento letto nell'app (testo + PDF): riempito da fillDocumentFiles(). */
+    if (type === "documento-file" && block.docId) {
+        return `
+            <div class="info-block doc-files" data-doc-files="${escapeAttribute(block.docId)}">
+                <p>Caricamento…</p>
+            </div>
         `;
     }
 
