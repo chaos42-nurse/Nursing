@@ -18,6 +18,12 @@
     "description": "Gestione delle emergenze"
   },
   {
+    "id": "documentazione",
+    "icon": "📚",
+    "title": "Documentazione",
+    "description": "Codice deontologico e raccomandazioni ministeriali"
+  },
+  {
     "id": "pazienti",
     "icon": "👤",
     "title": "Pazienti",

@@ -1,0 +1,66 @@
+{
+  "id": "documentazione",
+  "title": "Documentazione",
+  "icon": "📚",
+  "description": "Codice deontologico e raccomandazioni ministeriali, con la data dell'ultimo controllo.",
+  "sections": [
+    {
+      "title": "Deontologia",
+      "items": [
+        {
+          "id": "codice-deontologico",
+          "title": "Codice deontologico delle professioni infermieristiche",
+          "blocks": [
+            {
+              "type": "note",
+              "title": "Versione in vigore",
+              "content": "Codice deontologico 2025, approvato dal Consiglio Nazionale FNOPI il 21 febbraio 2025 e in vigore dal 22 marzo 2025."
+            },
+            {
+              "type": "documento-stato",
+              "docId": "codice-deontologico"
+            },
+            {
+              "type": "link",
+              "title": "Apri il testo del Codice (PDF)",
+              "content": "Sito FNOPI",
+              "url": "https://www.fnopi.it/wp-content/uploads/2025/03/FNOPI_CodiceDeontol2025_web-2.pdf"
+            },
+            {
+              "type": "link",
+              "title": "Pagina Deontologia FNOPI",
+              "content": "Testo, traduzioni e documenti collegati",
+              "url": "https://www.fnopi.it/norme-e-codici/deontologia/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Sicurezza delle cure",
+      "items": [
+        {
+          "id": "raccomandazioni-ministero",
+          "title": "Raccomandazioni del Ministero della Salute",
+          "blocks": [
+            {
+              "type": "note",
+              "title": "Fonte ufficiale",
+              "content": "Le raccomandazioni per la sicurezza delle cure sono pubblicate dal Ministero della Salute. Il testo completo di ogni raccomandazione si legge sul sito ministeriale."
+            },
+            {
+              "type": "documento-stato",
+              "docId": "raccomandazioni-ministero"
+            },
+            {
+              "type": "link",
+              "title": "Apri l'elenco delle raccomandazioni",
+              "content": "Sito del Ministero della Salute",
+              "url": "https://www.salute.gov.it/new/it/tema/governo-clinico-e-sicurezza-delle-cure/raccomandazioni-del-ministero/"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

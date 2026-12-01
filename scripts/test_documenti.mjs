@@ -110,4 +110,39 @@ for (const doc of dati.documenti) {
     assert.match(doc.pagina, /^https:\/\//);
 }
 
+// --- categoria "Documentazione" nell'app ---
+const leggi = (p) => readFileSync(path.join(radice, p), "utf-8");
+const categorie = JSON.parse(leggi("data/categories.json"));
+assert.ok(categorie.some((c) => c.id === "documentazione" && c.title === "Documentazione"), "categories.json: manca la categoria Documentazione");
+
+const documentazione = JSON.parse(leggi("data/documentazione.json"));
+assert.equal(documentazione.id, "documentazione");
+const voci = documentazione.sections.flatMap((s) => s.items);
+const idVoci = voci.map((v) => v.id);
+assert.equal(new Set(idVoci).size, idVoci.length, "id duplicati in documentazione.json");
+const idDocumenti = dati.documenti.map((d) => d.id);
+for (const voce of voci) {
+    assert.ok(voce.title && Array.isArray(voce.blocks), `voce senza titolo o blocchi: ${voce.id}`);
+    for (const blocco of voce.blocks) {
+        if (blocco.type === "link") assert.match(blocco.url, /^https:\/\//, `link non https in ${voce.id}`);
+        if (blocco.type === "documento-stato") assert.ok(idDocumenti.includes(blocco.docId), `docId sconosciuto in data/documenti.json: ${blocco.docId}`);
+    }
+}
+const sw = leggi("service-worker.js");
+for (const file of ["./data/documentazione.json", "./data/documenti.json"]) assert.ok(sw.includes(`"${file}"`), `service-worker.js non mette in cache ${file}`);
+
+// Prova di disegno: i nuovi blocchi producono il codice atteso (schede.js e' uno script classico con funzioni globali).
+import vm from "node:vm";
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ambiente = { window: { location: { search: "", href: "http://x/" } }, document: { getElementById: () => null }, escapeHtml: esc, escapeAttribute: esc, console };
+vm.createContext(ambiente);
+vm.runInContext(leggi("app/schede.js"), ambiente);
+const disegna = (b) => vm.runInContext("renderContentBlock", ambiente)(b);
+const html = disegna({ type: "link", title: "Apri <PDF>", content: "FNOPI", url: "https://www.fnopi.it/x.pdf" });
+assert.match(html, /href="https:\/\/www\.fnopi\.it\/x\.pdf"/);
+assert.match(html, /rel="noopener noreferrer"/);
+assert.match(html, /Apri &lt;PDF&gt;/, "il titolo viene protetto");
+assert.equal(disegna({ type: "link", title: "x", url: "javascript:alert(1)" }), "", "indirizzi non https scartati");
+assert.match(disegna({ type: "documento-stato", docId: "codice-deontologico" }), /data-doc-status="codice-deontologico"/);
+
 console.log("✓ Controllo documenti: tutte le prove superate");

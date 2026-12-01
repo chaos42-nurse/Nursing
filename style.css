@@ -4632,3 +4632,20 @@ mark.note-hl { padding: 0 3px; border-radius: 4px; color: inherit; }
     font-size: 1rem;
 }
 
+
+/* =========================================================
+   DOCUMENTAZIONE — collegamenti esterni
+========================================================= */
+
+.info-block-link {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-top: 9px;
+    text-decoration: none !important;
+}
+
+.info-block-link span {
+    color: var(--text-secondary);
+    font-size: .86rem;
+}
