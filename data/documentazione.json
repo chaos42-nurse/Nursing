@@ -56,142 +56,130 @@
               "docId": "raccomandazioni-ministero"
             },
             {
-              "type": "recommendations",
+              "type": "table",
               "title": "Elenco delle raccomandazioni",
+              "headers": [
+                "N.",
+                "Titolo",
+                "Pubblicazione / aggiornamento"
+              ],
               "rows": [
-                {
-                  "numero": "1",
-                  "titolo": "Corretto utilizzo delle soluzioni concentrate di cloruro di potassio (KCl) e di altre soluzioni concentrate contenenti potassio",
-                  "data": "Marzo 2008",
-                  "significato": "Indica come gestire in sicurezza le soluzioni concentrate di potassio, riducendo il rischio di errori nella preparazione e nella somministrazione.",
-                  "aggiornamento": true
-                },
-                {
-                  "numero": "2",
-                  "titolo": "Prevenzione della ritenzione di garze, strumenti o altro materiale nel sito chirurgico",
-                  "data": "Marzo 2008",
-                  "significato": "Mira a evitare che garze, strumenti o altri materiali restino accidentalmente nel sito chirurgico al termine dell'intervento.",
-                  "aggiornamento": false
-                },
-                {
-                  "numero": "3",
-                  "titolo": "Corretta identificazione dei pazienti, del sito chirurgico e della procedura",
-                  "data": "Marzo 2008",
-                  "significato": "Riguarda i controlli per accertare che la persona assistita, la sede anatomica e la procedura chirurgica siano quelle corrette.",
-                  "aggiornamento": false
-                },
-                {
-                  "numero": "4",
-                  "titolo": "Prevenzione del suicidio del paziente in ospedale",
-                  "data": "Marzo 2008",
-                  "significato": "È orientata alla prevenzione del rischio di suicidio durante il ricovero, attraverso valutazione, sorveglianza e interventi assistenziali appropriati.",
-                  "aggiornamento": false
-                },
-                {
-                  "numero": "5",
-                  "titolo": "Prevenzione della reazione trasfusionale da incompatibilità AB0",
-                  "data": "Gennaio 2020 (prima edizione: marzo 2008)",
-                  "significato": "Mira a prevenire le reazioni trasfusionali causate da incompatibilità del gruppo sanguigno AB0, rafforzando identificazione e verifiche.",
-                  "aggiornamento": false
-                },
-                {
-                  "numero": "6",
-                  "titolo": "Prevenzione della morte materna correlata al travaglio e/o parto",
-                  "data": "Marzo 2008",
-                  "significato": "Riguarda la prevenzione degli eventi materni gravissimi correlati al travaglio e al parto e il riconoscimento tempestivo delle complicanze.",
-                  "aggiornamento": false
-                },
-                {
-                  "numero": "7",
-                  "titolo": "Prevenzione della morte, coma o grave danno derivati da errori in terapia farmacologica",
-                  "data": "Marzo 2008",
-                  "significato": "Affronta la prevenzione degli errori di terapia farmacologica che possono causare danni gravi, coma o morte del paziente.",
-                  "aggiornamento": true
-                },
-                {
-                  "numero": "8",
-                  "titolo": "Prevenzione degli atti di violenza a danno degli operatori in ambito sanitario e socio-sanitario",
-                  "data": "Novembre 2025",
-                  "significato": "Promuove misure organizzative e comportamenti per prevenire e gestire episodi di violenza verso il personale sanitario e sociosanitario.",
-                  "aggiornamento": false
-                },
-                {
-                  "numero": "9",
-                  "titolo": "Prevenzione degli eventi avversi da malfunzionamento dei dispositivi medici/apparecchi elettromedicali",
-                  "data": "Aprile 2009",
-                  "significato": "Mira a ridurre i danni dovuti a guasti o malfunzionamenti di dispositivi medici e apparecchiature elettromedicali.",
-                  "aggiornamento": true
-                },
-                {
-                  "numero": "10",
-                  "titolo": "Prevenzione dell'osteonecrosi della mascella/mandibola da bifosfonati",
-                  "data": "Settembre 2009",
-                  "significato": "Riguarda la riduzione del rischio di osteonecrosi della mandibola o mascella associata all'uso di bifosfonati.",
-                  "aggiornamento": false
-                },
-                {
-                  "numero": "11",
-                  "titolo": "Morte o grave danno conseguenti a malfunzionamento del sistema di trasporto intraospedaliero o extraospedaliero",
-                  "data": "Gennaio 2010",
-                  "significato": "Mira a prevenire danni durante il trasferimento del paziente all'interno dell'ospedale o tra strutture, assicurando un trasporto adeguato.",
-                  "aggiornamento": false
-                },
-                {
-                  "numero": "12",
-                  "titolo": "Prevenzione degli errori in terapia con farmaci Look-alike/Sound-alike",
-                  "data": "Agosto 2010",
-                  "significato": "Affronta gli errori dovuti a medicinali con confezioni, nomi o aspetto simili (look-alike/sound-alike), che possono essere confusi tra loro.",
-                  "aggiornamento": true
-                },
-                {
-                  "numero": "13",
-                  "titolo": "Prevenzione e gestione della caduta del paziente nelle strutture sanitarie",
-                  "data": "Novembre 2011",
-                  "significato": "Riguarda la valutazione del rischio di caduta e l'adozione di misure per prevenirla e gestirne le conseguenze nelle strutture sanitarie.",
-                  "aggiornamento": false
-                },
-                {
-                  "numero": "14",
-                  "titolo": "Prevenzione degli errori in terapia con farmaci antineoplastici",
-                  "data": "Novembre 2012",
-                  "significato": "Mira a prevenire errori nella gestione dei farmaci antineoplastici, medicinali che richiedono particolare attenzione per i rischi associati.",
-                  "aggiornamento": true
-                },
-                {
-                  "numero": "15",
-                  "titolo": "Morte o grave danno per errata attribuzione del codice di triage nella Centrale operativa 118 e/o in Pronto soccorso",
-                  "data": "Febbraio 2013",
-                  "significato": "Riguarda la corretta attribuzione del codice di triage nelle centrali operative 118 e nei Pronto soccorso, per evitare sottovalutazioni o ritardi.",
-                  "aggiornamento": false
-                },
-                {
-                  "numero": "16",
-                  "titolo": "Prevenzione della morte o disabilità permanente nel neonato sano di peso > 2500 g, non correlata a malattia congenita",
-                  "data": "Aprile 2014",
-                  "significato": "È rivolta alla prevenzione di eventi gravissimi nel neonato sano con peso superiore a 2500 g, non dovuti a malattie congenite.",
-                  "aggiornamento": false
-                },
-                {
-                  "numero": "17",
-                  "titolo": "Riconciliazione farmacologica",
-                  "data": "Dicembre 2014",
-                  "significato": "Descrive il processo di ricostruzione e verifica completa della terapia farmacologica del paziente nei passaggi tra setting o professionisti, per individuare discrepanze.",
-                  "aggiornamento": false
-                },
-                {
-                  "numero": "18",
-                  "titolo": "Prevenzione degli errori in terapia dovuti ad abbreviazioni, acronimi, sigle e simboli",
-                  "data": "Settembre 2018",
-                  "significato": "Mira a evitare interpretazioni errate di abbreviazioni, acronimi, sigle e simboli utilizzati nelle prescrizioni e nella documentazione terapeutica.",
-                  "aggiornamento": false
-                },
-                {
-                  "numero": "19",
-                  "titolo": "Manipolazione delle forme farmaceutiche orali solide",
-                  "data": "Novembre 2019",
-                  "significato": "Riguarda la manipolazione delle forme farmaceutiche orali solide quando necessaria, per evitare alterazioni del medicinale e rischi nella terapia.",
-                  "aggiornamento": false
-                }
+                [
+                  "1",
+                  "Corretto utilizzo delle soluzioni concentrate di cloruro di potassio (KCl) e di altre soluzioni concentrate contenenti potassio — in corso di aggiornamento",
+                  "Marzo 2008"
+                ],
+                [
+                  "2",
+                  "Prevenzione della ritenzione di garze, strumenti o altro materiale nel sito chirurgico",
+                  "Marzo 2008"
+                ],
+                [
+                  "3",
+                  "Corretta identificazione dei pazienti, del sito chirurgico e della procedura",
+                  "Marzo 2008"
+                ],
+                [
+                  "4",
+                  "Prevenzione del suicidio del paziente in ospedale",
+                  "Marzo 2008"
+                ],
+                [
+                  "5",
+                  "Prevenzione della reazione trasfusionale da incompatibilità AB0",
+                  "Gennaio 2020 (prima edizione: marzo 2008)"
+                ],
+                [
+                  "6",
+                  "Prevenzione della morte materna correlata al travaglio e/o parto",
+                  "Marzo 2008"
+                ],
+                [
+                  "7",
+                  "Prevenzione della morte, coma o grave danno derivati da errori in terapia farmacologica — in corso di aggiornamento",
+                  "Marzo 2008"
+                ],
+                [
+                  "8",
+                  "Prevenzione degli atti di violenza a danno degli operatori in ambito sanitario e socio-sanitario",
+                  "Novembre 2025"
+                ],
+                [
+                  "9",
+                  "Prevenzione degli eventi avversi da malfunzionamento dei dispositivi medici/apparecchi elettromedicali — in corso di aggiornamento",
+                  "Aprile 2009"
+                ],
+                [
+                  "10",
+                  "Prevenzione dell'osteonecrosi della mascella/mandibola da bifosfonati",
+                  "Settembre 2009"
+                ],
+                [
+                  "11",
+                  "Morte o grave danno conseguenti a malfunzionamento del sistema di trasporto intraospedaliero o extraospedaliero",
+                  "Gennaio 2010"
+                ],
+                [
+                  "12",
+                  "Prevenzione degli errori in terapia con farmaci Look-alike/Sound-alike — in corso di aggiornamento",
+                  "Agosto 2010"
+                ],
+                [
+                  "13",
+                  "Prevenzione e gestione della caduta del paziente nelle strutture sanitarie",
+                  "Novembre 2011"
+                ],
+                [
+                  "14",
+                  "Prevenzione degli errori in terapia con farmaci antineoplastici — in corso di aggiornamento",
+                  "Novembre 2012"
+                ],
+                [
+                  "15",
+                  "Morte o grave danno per errata attribuzione del codice di triage nella Centrale operativa 118 e/o in Pronto soccorso",
+                  "Febbraio 2013"
+                ],
+                [
+                  "16",
+                  "Prevenzione della morte o disabilità permanente nel neonato sano di peso > 2500 g, non correlata a malattia congenita",
+                  "Aprile 2014"
+                ],
+                [
+                  "17",
+                  "Riconciliazione farmacologica",
+                  "Dicembre 2014"
+                ],
+                [
+                  "18",
+                  "Prevenzione degli errori in terapia dovuti ad abbreviazioni, acronimi, sigle e simboli",
+                  "Settembre 2018"
+                ],
+                [
+                  "19",
+                  "Manipolazione delle forme farmaceutiche orali solide",
+                  "Novembre 2019"
+                ]
+              ],
+              "rowDetails": [
+                "Indica come gestire in sicurezza le soluzioni concentrate di potassio, riducendo il rischio di errori nella preparazione e nella somministrazione.",
+                "Mira a evitare che garze, strumenti o altri materiali restino accidentalmente nel sito chirurgico al termine dell'intervento.",
+                "Riguarda i controlli per accertare che la persona assistita, la sede anatomica e la procedura chirurgica siano quelle corrette.",
+                "È orientata alla prevenzione del rischio di suicidio durante il ricovero, attraverso valutazione, sorveglianza e interventi assistenziali appropriati.",
+                "Mira a prevenire le reazioni trasfusionali causate da incompatibilità del gruppo sanguigno AB0, rafforzando identificazione e verifiche.",
+                "Riguarda la prevenzione degli eventi materni gravissimi correlati al travaglio e al parto e il riconoscimento tempestivo delle complicanze.",
+                "Affronta la prevenzione degli errori di terapia farmacologica che possono causare danni gravi, coma o morte del paziente.",
+                "Promuove misure organizzative e comportamenti per prevenire e gestire episodi di violenza verso il personale sanitario e sociosanitario.",
+                "Mira a ridurre i danni dovuti a guasti o malfunzionamenti di dispositivi medici e apparecchiature elettromedicali.",
+                "Riguarda la riduzione del rischio di osteonecrosi della mandibola o mascella associata all'uso di bifosfonati.",
+                "Mira a prevenire danni durante il trasferimento del paziente all'interno dell'ospedale o tra strutture, assicurando un trasporto adeguato.",
+                "Affronta gli errori dovuti a medicinali con confezioni, nomi o aspetto simili (look-alike/sound-alike), che possono essere confusi tra loro.",
+                "Riguarda la valutazione del rischio di caduta e l'adozione di misure per prevenirla e gestirne le conseguenze nelle strutture sanitarie.",
+                "Mira a prevenire errori nella gestione dei farmaci antineoplastici, medicinali che richiedono particolare attenzione per i rischi associati.",
+                "Riguarda la corretta attribuzione del codice di triage nelle centrali operative 118 e nei Pronto soccorso, per evitare sottovalutazioni o ritardi.",
+                "È rivolta alla prevenzione di eventi gravissimi nel neonato sano con peso superiore a 2500 g, non dovuti a malattie congenite.",
+                "Descrive il processo di ricostruzione e verifica completa della terapia farmacologica del paziente nei passaggi tra setting o professionisti, per individuare discrepanze.",
+                "Mira a evitare interpretazioni errate di abbreviazioni, acronimi, sigle e simboli utilizzati nelle prescrizioni e nella documentazione terapeutica.",
+                "Riguarda la manipolazione delle forme farmaceutiche orali solide quando necessaria, per evitare alterazioni del medicinale e rischi nella terapia."
               ]
             },
             {
