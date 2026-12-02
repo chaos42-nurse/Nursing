@@ -12,8 +12,8 @@ const NOTE_FORMAT_TOKENS = {
     b: ["\uE000", "\uE001", "<strong>", "</strong>"],
     i: ["\uE002", "\uE003", "<em>", "</em>"],
     u: ["\uE004", "\uE005", "<u>", "</u>"],
-    e1: ["\\uE006", "\\uE007", '<details class="note-expandable"><summary>', '</summary><div class="note-expandable-content">'],
-    e2: ["\\uE008", "\\uE009", '</div></details>', '']
+    e1: ["\uE006", "\uE007", '<details class="note-expandable"><summary>', '</summary><div class="note-expandable-content">'],
+    e2: ["\uE008", "\uE009", '</div></details>', '']
 };
 
 // Evidenziatore (=testo=) e colore del testo (~testo~): g giallo, v verde, r rosso, a azzurro.
@@ -63,8 +63,6 @@ function markNoteFormatting(source) {
     single("*", "b");
     single("/", "i");
     single("_", "u");
-    // ||testo|| nasconde il contenuto fino al tocco.
-    wrap(/(?<!\|)\|\|(?=[^\s|])([^\n|]*?[^\s|])\|\|(?!\|)/g, ["s"]);
     colored("=", "h", "g");
     colored("~", "t", "r");
 
