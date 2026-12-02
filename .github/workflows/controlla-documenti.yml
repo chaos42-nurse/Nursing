@@ -12,6 +12,7 @@ on:
   # Esegue anche il primo popolamento quando cambia lo script di aggiornamento.
   push:
     paths:
+      - ".github/workflows/controlla-documenti.yml"
       - "scripts/controlla_documenti.mjs"
       - "scripts/test_documenti.mjs"
   schedule:
