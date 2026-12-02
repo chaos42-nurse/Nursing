@@ -12,7 +12,8 @@ const NOTE_FORMAT_TOKENS = {
     b: ["\uE000", "\uE001", "<strong>", "</strong>"],
     i: ["\uE002", "\uE003", "<em>", "</em>"],
     u: ["\uE004", "\uE005", "<u>", "</u>"],
-    s: ["\uE006", "\uE007", '<span class="note-spoiler" role="button" tabindex="0" aria-label="Testo nascosto, tocca per mostrare">', "</span>"]
+    e1: ["\\uE006", "\\uE007", '<details class="note-expandable"><summary>', '</summary><div class="note-expandable-content">'],
+    e2: ["\\uE008", "\\uE009", '</div></details>', '']
 };
 
 // Evidenziatore (=testo=) e colore del testo (~testo~): g giallo, v verde, r rosso, a azzurro.
@@ -686,14 +687,3 @@ function renderAllNoteLinksPage(termFilter = "") {
 }
 
 
-/* Mostra il testo nascosto con un tocco o con Invio/Spazio. */
-document.addEventListener("click", event => {
-    const spoiler = event.target.closest(".note-spoiler");
-    if (spoiler) spoiler.classList.toggle("is-revealed");
-});
-document.addEventListener("keydown", event => {
-    const spoiler = event.target.closest(".note-spoiler");
-    if (!spoiler || (event.key !== "Enter" && event.key !== " ")) return;
-    event.preventDefault();
-    spoiler.classList.toggle("is-revealed");
-});
