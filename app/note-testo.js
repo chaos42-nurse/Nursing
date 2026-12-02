@@ -27,8 +27,8 @@ function markNoteFormatting(source) {
         return "\uE010" + (saved.length - 1) + "\uE011";
     });
 
-    // {{titolo|contenuto}}: titolo visibile con contenuto apribile/chiudibile.
-    text = text.replace(/\{\{([^{}|\n]+)\|([\s\S]*?)\}\}/g, (all, title, body) =>
+    // {titolo|contenuto}: titolo visibile con contenuto apribile/chiudibile.
+    text = text.replace(/\{([^{}|\n]+)\|([\s\S]*?)\}/g, (all, title, body) =>
         NOTE_FORMAT_TOKENS.e1[0] + title.trim() + NOTE_FORMAT_TOKENS.e1[1] +
         body + NOTE_FORMAT_TOKENS.e2[0]
     );
