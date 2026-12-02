@@ -4735,3 +4735,10 @@ mark.note-hl { padding: 0 3px; border-radius: 4px; color: inherit; }
     color: var(--text-secondary);
     font-size: .86rem;
 }
+
+
+/* Testo nascosto nelle note: toccalo per rivelarlo. */
+.note-spoiler { display:inline; padding:0 4px; border-radius:4px; background:var(--text, #e6edf3); color:transparent; cursor:pointer; user-select:none; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
+.note-spoiler.is-revealed { background:var(--accent-soft); color:var(--text); user-select:text; }
+.info-table-detail > summary { cursor:pointer; font-weight:inherit; }
+.info-table-detail > div { padding:8px 0 2px; color:var(--text-secondary); font-size:.92em; line-height:1.45; }
