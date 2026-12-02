@@ -811,10 +811,10 @@ function fillDocumentFiles(box, doc) {
     const available = entries.filter(entry => entry.file || entry.testo);
 
     if (!available.length) {
-        box.innerHTML = `
-            <p>La copia nell'app non e' ancora disponibile: la scarica il controllo mensile automatico.
-            Nel frattempo si legge sul sito ufficiale.</p>
-        `;
+        const isRecommendations = doc.tipo === "raccomandazioni";
+        box.innerHTML = isRecommendations
+            ? `<p>I PDF e gli allegati delle raccomandazioni non sono ancora archiviati nell'app. Per ora è disponibile l'indice preliminare qui sopra; consulta la fonte ufficiale per leggere i documenti.</p>`
+            : `<p>La copia nell'app non e' ancora disponibile: la scarica il controllo mensile automatico. Nel frattempo si legge sul sito ufficiale.</p>`;
         return;
     }
 
