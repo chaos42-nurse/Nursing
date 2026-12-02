@@ -1,5 +1,5 @@
 {
-  "last_run": null,
+  "last_run": "2026-12-02",
   "documenti": [
     {
       "id": "codice-deontologico",
@@ -14,8 +14,8 @@
       "testo": null,
       "ultimo_controllo": null,
       "ultimo_cambiamento": null,
-      "stato": "mai_controllato",
-      "dettaglio": ""
+      "stato": "non_verificabile",
+      "dettaglio": "La pagina FNOPI mostra una schermata di controllo anti-bot invece del contenuto."
     },
     {
       "id": "raccomandazioni-ministero",
@@ -27,8 +27,8 @@
       "voci": [],
       "ultimo_controllo": null,
       "ultimo_cambiamento": null,
-      "stato": "mai_controllato",
-      "dettaglio": ""
+      "stato": "non_verificabile",
+      "dettaglio": "Il sito del Ministero mostra una schermata di controllo anti-bot (serve un browser): elenco non letto. Verifica a mano."
     }
   ]
 }
