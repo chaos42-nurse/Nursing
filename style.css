@@ -4741,5 +4741,8 @@ mark.note-hl { padding: 0 3px; border-radius: 4px; color: inherit; }
 .info-table-detail > summary { cursor:pointer; font-weight:inherit; }
 .info-table-detail > div { padding:8px 0 2px; color:var(--text-secondary); font-size:.92em; line-height:1.45; }
 
-.note-expandable > summary { display:inline; cursor:pointer; color:var(--accent); text-decoration:underline; text-decoration-style:dotted; }
-.note-expandable-content { padding:6px 0 2px 10px; color:var(--text-secondary); line-height:1.45; }
+.note-expandable > summary { cursor:pointer; color:inherit; font-weight:inherit; text-decoration:none; list-style:none; }
+.note-expandable > summary::-webkit-details-marker { display:none; }
+.note-expandable > summary::before { content:"›"; display:inline-block; width:1em; margin-right:4px; transform:rotate(0deg); transform-origin:45% 50%; transition:transform .15s ease; }
+.note-expandable[open] > summary::before { transform:rotate(90deg); }
+.note-expandable-content { padding:6px 0 2px 1.15em; color:var(--text-secondary); line-height:1.45; }
