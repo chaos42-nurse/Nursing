@@ -91,7 +91,8 @@ const NOTE_LEGEND = [
             ["*testo*", "grassetto"],
             ["/testo/", "corsivo"],
             ["_testo_", "sottolineato"],
-            ["*/_testo_/*", "tutti e tre insieme"]
+            ["*/_testo_/*", "tutti e tre insieme"],
+            ["||testo||", "testo nascosto: tocca per mostrarlo"]
         ]
     },
     {
