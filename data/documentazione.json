@@ -43,12 +43,123 @@
           "blocks": [
             {
               "type": "note",
-              "title": "Fonte ufficiale",
-              "content": "Le raccomandazioni per la sicurezza delle cure sono pubblicate dal Ministero della Salute. Ogni raccomandazione si apre qui sotto, in testo e in PDF."
+              "title": "Indice preliminare",
+              "content": "Elenco delle 19 raccomandazioni pubblicate dal Ministero della Salute. Dati dell'elenco ufficiale aggiornati al 11/03/2026."
+            },
+            {
+              "type": "warning",
+              "title": "Archivio non completo",
+              "content": "Questa sezione contiene per ora l'indice e i dati essenziali delle raccomandazioni. I PDF e gli allegati ufficiali non sono ancora archiviati nell'app: non sono quindi disponibili offline. Alcuni documenti risultano inoltre indicati dal Ministero come in corso di aggiornamento. Per consultare i testi e verificare eventuali revisioni, apri sempre la fonte ufficiale."
             },
             {
               "type": "documento-stato",
               "docId": "raccomandazioni-ministero"
+            },
+            {
+              "type": "table",
+              "title": "Elenco delle raccomandazioni",
+              "headers": [
+                "N.",
+                "Titolo",
+                "Pubblicazione / aggiornamento"
+              ],
+              "rows": [
+                [
+                  "19",
+                  "Manipolazione delle forme farmaceutiche orali solide",
+                  "Novembre 2019"
+                ],
+                [
+                  "18",
+                  "Prevenzione degli errori in terapia dovuti ad abbreviazioni, acronimi, sigle e simboli",
+                  "Settembre 2018"
+                ],
+                [
+                  "17",
+                  "Riconciliazione farmacologica",
+                  "Dicembre 2014"
+                ],
+                [
+                  "16",
+                  "Prevenzione della morte o disabilità permanente nel neonato sano di peso > 2500 g, non correlata a malattia congenita",
+                  "Aprile 2014"
+                ],
+                [
+                  "15",
+                  "Morte o grave danno per errata attribuzione del codice di triage nella Centrale operativa 118 e/o in Pronto soccorso",
+                  "Febbraio 2013"
+                ],
+                [
+                  "14",
+                  "Prevenzione degli errori in terapia con farmaci antineoplastici — in corso di aggiornamento",
+                  "Novembre 2012"
+                ],
+                [
+                  "13",
+                  "Prevenzione e gestione della caduta del paziente nelle strutture sanitarie",
+                  "Novembre 2011"
+                ],
+                [
+                  "12",
+                  "Prevenzione degli errori in terapia con farmaci Look-alike/Sound-alike — in corso di aggiornamento",
+                  "Agosto 2010"
+                ],
+                [
+                  "11",
+                  "Morte o grave danno conseguenti a malfunzionamento del sistema di trasporto intraospedaliero o extraospedaliero",
+                  "Gennaio 2010"
+                ],
+                [
+                  "10",
+                  "Prevenzione dell'osteonecrosi della mascella/mandibola da bifosfonati",
+                  "Settembre 2009"
+                ],
+                [
+                  "9",
+                  "Prevenzione degli eventi avversi da malfunzionamento dei dispositivi medici/apparecchi elettromedicali — in corso di aggiornamento",
+                  "Aprile 2009"
+                ],
+                [
+                  "8",
+                  "Prevenzione degli atti di violenza a danno degli operatori in ambito sanitario e socio-sanitario",
+                  "Novembre 2025"
+                ],
+                [
+                  "7",
+                  "Prevenzione della morte, coma o grave danno derivati da errori in terapia farmacologica — in corso di aggiornamento",
+                  "Marzo 2008"
+                ],
+                [
+                  "6",
+                  "Prevenzione della morte materna correlata al travaglio e/o parto",
+                  "Marzo 2008"
+                ],
+                [
+                  "5",
+                  "Prevenzione della reazione trasfusionale da incompatibilità AB0",
+                  "Gennaio 2020 (prima edizione: marzo 2008)"
+                ],
+                [
+                  "4",
+                  "Prevenzione del suicidio del paziente in ospedale",
+                  "Marzo 2008"
+                ],
+                [
+                  "3",
+                  "Corretta identificazione dei pazienti, del sito chirurgico e della procedura",
+                  "Marzo 2008"
+                ],
+                [
+                  "2",
+                  "Prevenzione della ritenzione di garze, strumenti o altro materiale nel sito chirurgico",
+                  "Marzo 2008"
+                ],
+                [
+                  "1",
+                  "Corretto utilizzo delle soluzioni concentrate di cloruro di potassio (KCl) e di altre soluzioni concentrate contenenti potassio — in corso di aggiornamento",
+                  "Marzo 2008"
+                ]
+              ]
             },
             {
               "type": "documento-file",
@@ -56,8 +167,8 @@
             },
             {
               "type": "link",
-              "title": "Fonte ufficiale",
-              "content": "Elenco sul sito del Ministero della Salute (serve connessione)",
+              "title": "Apri elenco ufficiale del Ministero",
+              "content": "Consultazione delle raccomandazioni e dei relativi allegati (richiede connessione).",
               "url": "https://www.salute.gov.it/new/it/tema/governo-clinico-e-sicurezza-delle-cure/raccomandazioni-del-ministero/"
             }
           ]
