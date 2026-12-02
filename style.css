@@ -4741,6 +4741,5 @@ mark.note-hl { padding: 0 3px; border-radius: 4px; color: inherit; }
 .info-table-detail > summary { cursor:pointer; font-weight:inherit; }
 .info-table-detail > div { padding:8px 0 2px; color:var(--text-secondary); font-size:.92em; line-height:1.45; }
 
-.note-expandable { display:inline; }
 .note-expandable > summary { display:inline; cursor:pointer; color:var(--accent); text-decoration:underline; text-decoration-style:dotted; }
 .note-expandable-content { padding:6px 0 2px 10px; color:var(--text-secondary); line-height:1.45; }
