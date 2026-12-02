@@ -95,10 +95,10 @@ const NOTE_LEGEND = [
         ]
     },
     {
-        titolo: "👁️ Testo a scomparsa",
-        nota: "Racchiudi il testo tra due coppie di barre verticali. Nell’anteprima puoi toccare il testo per mostrarlo e toccarlo di nuovo per nasconderlo.",
+        titolo: "📖 Contenuto espandibile",
+        nota: "Scrivi il titolo e il contenuto separandoli con una barra verticale, poi racchiudi tutto tra doppie parentesi graffe. Tocca il titolo per aprire o richiudere il testo.",
         righe: [
-            ["||testo nascosto||", "testo nascosto fino al tocco"]
+            ["{{titolo|contenuto da mostrare}}", "titolo sempre visibile, contenuto espandibile"]
         ]
     },
     {
