@@ -128,8 +128,11 @@ e = await controllaCodice(docCodice(), fnopi("senza testo"), nuovoArchivio(() =>
 assert.equal(e.aggiorna.testo, null, "PDF senza testo ricavabile: resta solo il PDF");
 assert.match(e.dettaglio, /resta solo il PDF/);
 
-assert.equal((await controllaCodice(noto, finto({ [BASE]: "<h1>Please Enable JavaScript</h1>" }), arc)).stato, "non_verificabile");
-assert.equal((await controllaCodice(noto, finto({ [BASE]: "<p>nessun link</p>" }), arc)).stato, "non_verificabile");
+const fallbackArchivio = nuovoArchivio();
+const fallback = await controllaCodice(docCodice(), finto({ [BASE]: "<h1>Please Enable JavaScript</h1>" }, { [PDF_URL]: pdfFinto("versione raggiunta tramite URL noto") }), fallbackArchivio);
+assert.equal(fallback.stato, "primo_controllo", "se FNOPI blocca la pagina, usa l'URL PDF ufficiale gia' registrato");
+assert.ok(fallback.aggiorna.file && fallbackArchivio.file.has(fallback.aggiorna.file), "il PDF resta disponibile anche se la pagina FNOPI e' anti-bot");
+assert.equal((await controllaCodice(noto, finto({ [BASE]: "<p>nessun link</p>" }, { [PDF_URL]: pdfFinto("fallback senza link") }), nuovoArchivio())).stato, "aggiornato", "se il markup cambia, verifica comunque l'ultimo PDF noto");
 assert.equal((await controllaCodice(noto, finto({ [BASE]: PAGINA_FNOPI }, { [PDF_URL]: Buffer.from("<html>errore</html>") }), arc)).stato, "non_verificabile", "un file che non e' un PDF non vale come controllo");
 
 // ---------- Raccomandazioni ministeriali ----------
