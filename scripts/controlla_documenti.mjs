@@ -143,11 +143,21 @@ const eUnPdfValido = (byte, minimo) => byte.length >= minimo && byte.subarray(0,
 
 /** fetcher: { testo(url) -> string, byte(url) -> Buffer }; lancia un errore se la pagina non e' leggibile. */
 export async function controllaCodice(doc, fetcher, archivio = archivioNullo) {
-    const html = await fetcher.testo(doc.pagina);
-    if (eSchermataDiControllo(html)) return { stato: "non_verificabile", dettaglio: "La pagina FNOPI mostra una schermata di controllo anti-bot invece del contenuto." };
+    // FNOPI puo' bloccare le richieste automatiche alla pagina con una schermata anti-bot.
+    // In quel caso si usa l'ultimo URL ufficiale gia' verificato e registrato nello stato.
+    let html = "";
+    let paginaBloccata = false;
+    try {
+        html = await fetcher.testo(doc.pagina);
+        paginaBloccata = eSchermataDiControllo(html);
+    } catch {
+        paginaBloccata = true;
+    }
 
-    const pdfUrl = trovaPdfCodice(html, doc.pagina);
-    if (!pdfUrl) return { stato: "non_verificabile", dettaglio: "Nella pagina FNOPI non trovo il PDF del codice: il formato della pagina potrebbe essere cambiato." };
+    const pdfUrl = (!paginaBloccata ? trovaPdfCodice(html, doc.pagina) : null) || doc.pdf_url;
+    if (!pdfUrl) {
+        return { stato: "non_verificabile", dettaglio: "La pagina FNOPI non e' leggibile e non e' disponibile un URL PDF ufficiale gia' registrato." };
+    }
 
     const byte = await fetcher.byte(pdfUrl);
     if (!eUnPdfValido(byte, MIN_BYTE_CODICE)) {
@@ -163,13 +173,14 @@ export async function controllaCodice(doc, fetcher, archivio = archivioNullo) {
     const file = (nuovo || cambiato || mancante) ? conservaFile(archivio, "codice-deontologico", byte) : {};
     const nota = file.file && !file.testo ? " Dal PDF non si ricava il testo: nell'app resta solo il PDF." : "";
 
-    if (nuovo) return { stato: "primo_controllo", dettaglio: `Registrata la versione di riferimento e salvata la copia per l'uso offline: ${pdfUrl}.${nota}`, aggiorna: { pdf_url: pdfUrl, sha256, ...file } };
+    const notaFonte = paginaBloccata ? " La pagina FNOPI ha attivato il controllo anti-bot: e' stato verificato il PDF all'ultimo indirizzo ufficiale registrato." : "";
+    if (nuovo) return { stato: "primo_controllo", dettaglio: `Registrata la versione di riferimento e salvata la copia per l'uso offline: ${pdfUrl}.${notaFonte}${nota}`, aggiorna: { pdf_url: pdfUrl, sha256, ...file } };
     if (cambiato) {
         const motivo = pdfUrl !== doc.pdf_url ? `nuovo indirizzo del PDF (${doc.pdf_url} -> ${pdfUrl})` : "il file PDF all'indirizzo di prima e' diverso";
-        return { stato: "aggiornato", dettaglio: `Il Codice deontologico e' cambiato: ${motivo}. Copia nell'app aggiornata.${nota}`, aggiorna: { pdf_url: pdfUrl, sha256, ...file } };
+        return { stato: "aggiornato", dettaglio: `Il Codice deontologico e' cambiato: ${motivo}. Copia nell'app aggiornata.${notaFonte}${nota}`, aggiorna: { pdf_url: pdfUrl, sha256, ...file } };
     }
-    if (mancante) return { stato: "invariato", dettaglio: `Nessuna differenza; salvata la copia per l'uso offline.${nota}`, aggiorna: { ...file } };
-    return { stato: "invariato", dettaglio: "Nessuna differenza." };
+    if (mancante) return { stato: "invariato", dettaglio: `Nessuna differenza; salvata la copia per l'uso offline.${notaFonte}${nota}`, aggiorna: { ...file } };
+    return { stato: "invariato", dettaglio: paginaBloccata ? "PDF verificato all'ultimo indirizzo ufficiale registrato; pagina FNOPI non leggibile dal controllo automatico." : "Nessuna differenza." };
 }
 
 const rellena = (n) => String(n).padStart(2, "0");
@@ -291,9 +302,14 @@ async function principale() {
     if (process.argv.includes("--serve")) {
         // Recupero del 2 e 3 del mese: serve solo se il controllo del mese non e' ancora registrato.
         const soglia = adesso().slice(0, 7) + "-01";
-        const serve = !dati.last_run || dati.last_run < soglia;
-        console.log(serve ? `Ultimo controllo ${dati.last_run}: precedente al ${soglia}, eseguo il recupero.`
-                          : `Ultimo controllo ${dati.last_run}: gia' registrato per questo mese, niente da fare.`);
+        // last_run registra anche tentativi falliti: il recupero si ferma solo quando
+        // ogni documento ha un controllo riuscito nel mese corrente.
+        const completi = (dati.documenti || []).every(doc =>
+            doc.ultimo_controllo && doc.ultimo_controllo >= soglia && doc.stato !== "non_verificabile"
+        );
+        const serve = !completi;
+        console.log(serve ? `Controllo mensile incompleto (ultimo tentativo ${dati.last_run}): eseguo il recupero.`
+                          : `Tutti i documenti sono gia' stati verificati nel mese corrente; niente da fare.`);
         scriviOutput("needed", serve);
         return;
     }
