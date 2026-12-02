@@ -96,9 +96,9 @@ const NOTE_LEGEND = [
     },
     {
         titolo: "📖 Contenuto espandibile",
-        nota: "Scrivi il titolo e il contenuto separandoli con una barra verticale, poi racchiudi tutto tra doppie parentesi graffe. Tocca il titolo per aprire o richiudere il testo.",
+        nota: "Scrivi il titolo e il contenuto separandoli con una barra verticale, poi racchiudi tutto tra parentesi graffe singole. Tocca il titolo per aprire o richiudere il testo.",
         righe: [
-            ["{{titolo|contenuto da mostrare}}", "titolo sempre visibile, contenuto espandibile"]
+            ["{titolo|contenuto da mostrare}", "titolo sempre visibile, contenuto espandibile"]
         ]
     },
     {
