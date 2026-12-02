@@ -913,6 +913,30 @@ function renderContentBlock(block) {
         `;
     }
 
+    if (type === "recommendations") {
+        const rows = Array.isArray(block.rows) ? block.rows : [];
+        return `
+            <article class="info-block info-block-recommendations">
+                ${block.title ? `<h3>${escapeHtml(block.title)}</h3>` : ""}
+                <div class="recommendations-list">
+                    ${rows.map(row => `
+                        <details class="recommendation-entry">
+                            <summary>
+                                <span class="recommendation-number">N. ${escapeHtml(row.numero)}</span>
+                                <span class="recommendation-title">${escapeHtml(row.titolo)}</span>
+                                <span class="recommendation-date">${escapeHtml(row.data || "")}</span>
+                            </summary>
+                            <div class="recommendation-meaning">
+                                <p>${escapeHtml(row.significato || "")}</p>
+                                ${row.aggiornamento ? '<small>Il Ministero segnala che questa raccomandazione è in corso di aggiornamento.</small>' : ""}
+                            </div>
+                        </details>
+                    `).join("")}
+                </div>
+            </article>
+        `;
+    }
+
     if (type === "table") {
 
         const headers =
