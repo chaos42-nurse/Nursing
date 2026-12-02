@@ -14,8 +14,8 @@
       "testo": null,
       "ultimo_controllo": "2026-12-02",
       "ultimo_cambiamento": null,
-      "stato": "primo_controllo",
-      "dettaglio": "Registrata la versione di riferimento e salvata la copia per l'uso offline: https://www.fnopi.it/wp-content/uploads/2025/03/FNOPI_CodiceDeontol2025_web-2.pdf. La pagina FNOPI ha attivato il controllo anti-bot: e' stato verificato il PDF all'ultimo indirizzo ufficiale registrato. Dal PDF non si ricava il testo: nell'app resta solo il PDF."
+      "stato": "invariato",
+      "dettaglio": "PDF verificato all'ultimo indirizzo ufficiale registrato; pagina FNOPI non leggibile dal controllo automatico."
     },
     {
       "id": "raccomandazioni-ministero",
