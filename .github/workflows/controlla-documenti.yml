@@ -9,6 +9,11 @@ name: Controllo mensile documenti professionali
 # I PDF scaricati (e il testo ricavato) si salvano in data/documenti/: l'app li legge anche offline.
 # Il 2 e il 3 c'e' un recupero: se il controllo del mese e' gia' registrato in data/documenti.json non fa nulla.
 on:
+  # Esegue anche il primo popolamento quando cambia lo script di aggiornamento.
+  push:
+    paths:
+      - "scripts/controlla_documenti.mjs"
+      - "scripts/test_documenti.mjs"
   schedule:
     - cron: '0 7 1 * *'
     - cron: '0 7 2,3 * *'
