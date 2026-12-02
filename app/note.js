@@ -91,8 +91,14 @@ const NOTE_LEGEND = [
             ["*testo*", "grassetto"],
             ["/testo/", "corsivo"],
             ["_testo_", "sottolineato"],
-            ["*/_testo_/*", "tutti e tre insieme"],
-            ["||testo||", "testo nascosto: tocca per mostrarlo"]
+            ["*/_testo_/*", "tutti e tre insieme"]
+        ]
+    },
+    {
+        titolo: "👁️ Testo a scomparsa",
+        nota: "Racchiudi il testo tra due coppie di barre verticali. Nell’anteprima puoi toccare il testo per mostrarlo e toccarlo di nuovo per nasconderlo.",
+        righe: [
+            ["||testo nascosto||", "testo nascosto fino al tocco"]
         ]
     },
     {
