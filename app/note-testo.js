@@ -11,7 +11,8 @@
 const NOTE_FORMAT_TOKENS = {
     b: ["\uE000", "\uE001", "<strong>", "</strong>"],
     i: ["\uE002", "\uE003", "<em>", "</em>"],
-    u: ["\uE004", "\uE005", "<u>", "</u>"]
+    u: ["\uE004", "\uE005", "<u>", "</u>"],
+    s: ["\\uE006", "\\uE007", '<span class="note-spoiler" role="button" tabindex="0" aria-label="Testo nascosto, tocca per mostrare">', "</span>"]
 };
 
 // Evidenziatore (=testo=) e colore del testo (~testo~): g giallo, v verde, r rosso, a azzurro.
@@ -61,6 +62,8 @@ function markNoteFormatting(source) {
     single("*", "b");
     single("/", "i");
     single("_", "u");
+    // ||testo|| nasconde il contenuto fino al tocco.
+    wrap(/(?<!\|)\|\|(?=[^\s|])([^\n|]*?[^\s|])\|\|(?!\|)/g, ["s"]);
     colored("=", "h", "g");
     colored("~", "t", "r");
 
