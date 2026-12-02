@@ -9,13 +9,13 @@
       "pagina": "https://www.fnopi.it/norme-e-codici/deontologia/",
       "versione_nota": "2025 (in vigore dal 22/03/2025)",
       "pdf_url": "https://www.fnopi.it/wp-content/uploads/2025/03/FNOPI_CodiceDeontol2025_web-2.pdf",
-      "sha256": null,
-      "file": null,
+      "sha256": "77b902011477a4ef28eef86148bed1f6c64e0efc498380c65615157270b6736a",
+      "file": "data/documenti/codice-deontologico.pdf",
       "testo": null,
-      "ultimo_controllo": null,
+      "ultimo_controllo": "2026-12-02",
       "ultimo_cambiamento": null,
-      "stato": "non_verificabile",
-      "dettaglio": "La pagina FNOPI mostra una schermata di controllo anti-bot invece del contenuto."
+      "stato": "primo_controllo",
+      "dettaglio": "Registrata la versione di riferimento e salvata la copia per l'uso offline: https://www.fnopi.it/wp-content/uploads/2025/03/FNOPI_CodiceDeontol2025_web-2.pdf. La pagina FNOPI ha attivato il controllo anti-bot: e' stato verificato il PDF all'ultimo indirizzo ufficiale registrato. Dal PDF non si ricava il testo: nell'app resta solo il PDF."
     },
     {
       "id": "raccomandazioni-ministero",
