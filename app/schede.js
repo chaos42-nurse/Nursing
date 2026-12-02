@@ -913,30 +913,6 @@ function renderContentBlock(block) {
         `;
     }
 
-    if (type === "recommendations") {
-        const rows = Array.isArray(block.rows) ? block.rows : [];
-        return `
-            <article class="info-block info-block-recommendations">
-                ${block.title ? `<h3>${escapeHtml(block.title)}</h3>` : ""}
-                <div class="recommendations-list">
-                    ${rows.map(row => `
-                        <details class="recommendation-entry">
-                            <summary>
-                                <span class="recommendation-number">N. ${escapeHtml(row.numero)}</span>
-                                <span class="recommendation-title">${escapeHtml(row.titolo)}</span>
-                                <span class="recommendation-date">${escapeHtml(row.data || "")}</span>
-                            </summary>
-                            <div class="recommendation-meaning">
-                                <p>${escapeHtml(row.significato || "")}</p>
-                                ${row.aggiornamento ? '<small>Il Ministero segnala che questa raccomandazione è in corso di aggiornamento.</small>' : ""}
-                            </div>
-                        </details>
-                    `).join("")}
-                </div>
-            </article>
-        `;
-    }
-
     if (type === "table") {
 
         const headers =
@@ -962,9 +938,9 @@ function renderContentBlock(block) {
                             </thead>
                         ` : ""}
                         <tbody>
-                            ${rows.map(row => `
+                            ${rows.map((row, rowIndex) => `
                                 <tr>
-                                    ${(Array.isArray(row) ? row : [row]).map(cell => `<td>${escapeHtml(cell)}</td>`).join("")}
+                                    ${(Array.isArray(row) ? row : [row]).map((cell, columnIndex) => { const detail = columnIndex === 1 && Array.isArray(block.rowDetails) ? block.rowDetails[rowIndex] : ""; return `<td>${detail ? `<details class="info-table-detail"><summary>${escapeHtml(cell)}</summary><div>${escapeHtml(detail)}</div></details>` : escapeHtml(cell)}</td>`; }).join("")}
                                 </tr>
                             `).join("")}
                         </tbody>
