@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-02",
+  "last_run": "2026-12-03",
   "documenti": [
     {
       "id": "codice-deontologico",
@@ -12,7 +12,7 @@
       "sha256": "77b902011477a4ef28eef86148bed1f6c64e0efc498380c65615157270b6736a",
       "file": "data/documenti/codice-deontologico.pdf",
       "testo": null,
-      "ultimo_controllo": "2026-12-02",
+      "ultimo_controllo": "2026-12-03",
       "ultimo_cambiamento": null,
       "stato": "invariato",
       "dettaglio": "PDF verificato all'ultimo indirizzo ufficiale registrato; pagina FNOPI non leggibile dal controllo automatico."
