@@ -2,10 +2,37 @@
   "id": "documentazione",
   "title": "Documentazione",
   "icon": "📚",
-  "description": "Codice deontologico e raccomandazioni ministeriali, da leggere anche senza connessione.",
+  "description": "Documenti interni e nazionali, da leggere anche senza connessione.",
   "sections": [
     {
-      "title": "Deontologia",
+      "title": "Documentazione interna",
+      "items": [
+        {
+          "id": "protocolli-linee-guida",
+          "title": "Protocolli / Linee guida",
+          "tags": [
+            "Sul tuo dispositivo"
+          ],
+          "blocks": [
+            {
+              "type": "note",
+              "title": "I tuoi documenti",
+              "content": "Aggiungi i PDF dei protocolli e delle linee guida che usi: restano solo su questo dispositivo, si leggono anche senza connessione e non vengono inviati a nessun server."
+            },
+            {
+              "type": "warning",
+              "title": "Da sapere",
+              "content": "Non caricare documenti che contengono dati di pazienti. Se cambi telefono o cancelli i dati del browser, i PDF si perdono: conserva sempre l'originale."
+            },
+            {
+              "type": "documenti-personali"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Documentazione nazionale",
       "items": [
         {
           "id": "codice-deontologico",
@@ -30,13 +57,11 @@
               "content": "Pagina Deontologia sul sito FNOPI (serve connessione)",
               "url": "https://www.fnopi.it/norme-e-codici/deontologia/"
             }
+          ],
+          "tags": [
+            "Deontologia"
           ]
-        }
-      ]
-    },
-    {
-      "title": "Sicurezza delle cure",
-      "items": [
+        },
         {
           "id": "raccomandazioni-ministero",
           "title": "Raccomandazioni del Ministero della Salute",
@@ -192,6 +217,9 @@
               "content": "Consultazione delle raccomandazioni e dei relativi allegati (richiede connessione).",
               "url": "https://www.salute.gov.it/new/it/tema/governo-clinico-e-sicurezza-delle-cure/raccomandazioni-del-ministero/"
             }
+          ],
+          "tags": [
+            "Sicurezza delle cure"
           ]
         }
       ]
