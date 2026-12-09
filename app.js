@@ -859,6 +859,17 @@ function renderSections(data) {
                     ? sectionItem
                     : sectionItem.title;
 
+            /* Segnalini (opzionali): piccole etichette accanto al titolo, al posto di sottocartelle. */
+            const itemTags =
+                typeof sectionItem === "object" && Array.isArray(sectionItem.tags)
+                    ? sectionItem.tags.filter(tag => typeof tag === "string" && tag.trim())
+                    : [];
+
+            const tagsHtml =
+                itemTags.length
+                    ? `<span class="item-tags">${itemTags.map(tag => `<span class="item-tag">${escapeHtml(tag)}</span>`).join("")}</span>`
+                    : "";
+
             html += `
                     <div
                         class="sortable-item-row"
@@ -869,8 +880,10 @@ function renderSections(data) {
                             class="content-button sortable-item"
                             href="?state=${encodeURIComponent(state)}&item=${encodeURIComponent(itemId)}"
                         >
-                            <span>${itemTitle}</span>
-                            
+                            <span class="item-main">
+                                <span class="item-title-text">${itemTitle}</span>
+                                ${tagsHtml}
+                            </span>
                         </a>
 
                         ${isOrderEditMode() ? `

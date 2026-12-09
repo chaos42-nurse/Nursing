@@ -488,6 +488,9 @@ function renderComposableItem(item, data) {
     `;
 
     fillDocumentStatus();
+
+    /* Raccolta personale di PDF (js/documenti-personali.js): vive solo sul dispositivo. */
+    window.PersonalDocuments?.fill?.(content);
 }
 
 /* =========================================================
@@ -970,6 +973,11 @@ function renderContentBlock(block) {
                 ${block.content ? `<span>${escapeHtml(block.content)}</span>` : ""}
             </a>
         `;
+    }
+
+    /* PDF aggiunti dall'utente: riempito da PersonalDocuments.fill(). */
+    if (type === "documenti-personali") {
+        return `<div class="info-block personal-docs" data-personal-docs></div>`;
     }
 
     /* Documento letto nell'app (testo + PDF): riempito da fillDocumentFiles(). */

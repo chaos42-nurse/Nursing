@@ -224,8 +224,26 @@ for (const voce of voci) {
         if (blocco.type === "link") assert.match(blocco.url, /^https:\/\//, `link non https in ${voce.id}`);
         if (blocco.type === "documento-stato" || blocco.type === "documento-file") assert.ok(idDocumenti.includes(blocco.docId), `docId sconosciuto in data/documenti.json: ${blocco.docId}`);
     }
-    assert.ok(voce.blocks.some((b) => b.type === "documento-file"), `${voce.id}: manca il lettore interno (documento-file)`);
+    // Ogni voce ha un lettore: quello dei documenti ufficiali oppure la raccolta personale dell'utente.
+    assert.ok(voce.blocks.some((b) => b.type === "documento-file" || b.type === "documenti-personali"), `${voce.id}: manca il lettore (documento-file o documenti-personali)`);
 }
+
+// Struttura: "Documentazione interna" (PDF dell'utente) e "Documentazione nazionale" (con segnalini, senza sottocartelle).
+const sezioni = Object.fromEntries(documentazione.sections.map((s) => [s.title, s.items.map((v) => v.id)]));
+assert.deepEqual(Object.keys(sezioni).sort(), ["Documentazione interna", "Documentazione nazionale"], "le sezioni devono essere solo queste due");
+assert.deepEqual(sezioni["Documentazione interna"], ["protocolli-linee-guida"]);
+assert.deepEqual(sezioni["Documentazione nazionale"], ["codice-deontologico", "raccomandazioni-ministero"]);
+for (const voce of voci) {
+    if (voce.tags !== undefined) {
+        assert.ok(Array.isArray(voce.tags) && voce.tags.every((t) => typeof t === "string" && t.trim()), `${voce.id}: i segnalini devono essere testi non vuoti`);
+    }
+    assert.ok(!("sections" in voce) && !("items" in voce), `${voce.id}: niente sottocartelle, solo segnalini`);
+}
+const perId = Object.fromEntries(voci.map((v) => [v.id, v]));
+assert.deepEqual(perId["codice-deontologico"].tags, ["Deontologia"]);
+assert.deepEqual(perId["raccomandazioni-ministero"].tags, ["Sicurezza delle cure"]);
+assert.ok(perId["protocolli-linee-guida"].blocks.some((b) => b.type === "documenti-personali"));
+assert.ok(perId["protocolli-linee-guida"].blocks.some((b) => b.type === "warning" && /dati di pazienti/i.test(b.content)), "avviso sui dati dei pazienti");
 
 const sw = leggi("service-worker.js");
 for (const file of ["./data/documentazione.json", "./data/documenti.json"]) assert.ok(sw.includes(`"${file}"`), `service-worker.js non mette in cache ${file}`);
@@ -262,5 +280,41 @@ assert.deepEqual(JSON.parse(JSON.stringify(elencoFile)), [
     { path: "data/documenti/c.pdf", sha: "aa" }, { path: "data/documenti/c.txt", sha: "aa" },
     { path: "data/documenti/raccomandazioni/r1.pdf", sha: "bb" },
 ], "elenco dei file da tenere offline");
+
+assert.match(disegna({ type: "documenti-personali" }), /data-personal-docs/);
+
+// ---------- raccolta personale di PDF (js/documenti-personali.js) ----------
+
+const ambientePd = { window: {}, console };
+ambientePd.window = ambientePd; // come nel browser: window e' l'oggetto globale
+vm.createContext(ambientePd);
+vm.runInContext(leggi("js/documenti-personali.js"), ambientePd);
+const T = ambientePd.PersonalDocuments._test;
+
+assert.equal(T.titleFromFileName("Protocollo_CVC  2025.PDF"), "Protocollo CVC 2025");
+assert.equal(T.titleFromFileName("senza-estensione"), "senza-estensione");
+assert.equal(T.cleanTitle("  troppi   spazi \n qui "), "troppi spazi qui");
+assert.equal(T.cleanTitle("x".repeat(300)).length, 120, "titolo limitato a 120 caratteri");
+assert.ok(T.isPdfName({ name: "a.PDF", type: "" }) && T.isPdfName({ name: "scan", type: "application/pdf" }));
+assert.ok(!T.isPdfName({ name: "foto.jpg", type: "image/jpeg" }) && !T.isPdfName(null));
+assert.ok(T.hasPdfHeader(Buffer.from("%PDF-1.7\n...")), "intestazione PDF riconosciuta");
+assert.ok(T.hasPdfHeader(Buffer.from("\u0000\u0000junk%PDF-1.4")), "l'intestazione puo' non essere al primo byte");
+assert.ok(!T.hasPdfHeader(Buffer.from("<html>pagina d'errore</html>")), "un file rinominato .pdf viene scartato");
+assert.equal(T.formatBytes(2048), "2 KB");
+assert.equal(T.formatBytes(5 * 1024 * 1024), "5.0 MB");
+assert.equal(T.kindLabel("linea-guida"), "Linea guida");
+
+const docs = [
+    { id: "1", title: "Gestione CVC", name: "cvc.pdf", kind: "protocollo" },
+    { id: "2", title: "Prevenzione cadute", name: "LG_cadute.pdf", kind: "linea-guida" },
+    { id: "3", title: "Àlgoritmo sepsi", name: "sepsi.pdf", kind: "protocollo" },
+];
+const idDi = (lista) => lista.map((d) => d.id).join(",");
+assert.equal(T.filterDocuments(docs, "", "tutti").length, 3, "senza filtri: tutti");
+assert.equal(idDi(T.filterDocuments(docs, "", "tutti")), "3,1,2", "ordinati per titolo, ignorando gli accenti");
+assert.equal(idDi(T.filterDocuments(docs, "algoritmo", "tutti")), "3", "la ricerca ignora maiuscole e accenti");
+assert.equal(idDi(T.filterDocuments(docs, "lg_cad", "tutti")), "2", "cerca anche nel nome del file");
+assert.equal(idDi(T.filterDocuments(docs, "", "protocollo")), "3,1", "filtro per tipo");
+assert.equal(T.filterDocuments(docs, "zzz", "tutti").length, 0);
 
 console.log("✓ Controllo documenti: tutte le prove superate");
